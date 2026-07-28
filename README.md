@@ -3,7 +3,7 @@
 **A graphical console for [favonia/cloudflare-ddns](https://github.com/favonia/cloudflare-ddns).**
 
 [![Docker Hub](https://img.shields.io/docker/v/hyprlab/cfdyn?label=docker%20hub&sort=semver)](https://hub.docker.com/r/hyprlab/cfdyn)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL%20v3-blue.svg)](LICENSE)
 
 `cloudflare-ddns` is an excellent dynamic-DNS updater configured entirely through environment
 variables. cfdyn puts a web interface in front of it: pick hostnames from your actual Cloudflare
@@ -324,4 +324,11 @@ Verified against upstream **v1.16.2**.
 
 ## Licence
 
-[MIT](LICENSE).
+cfdyn is free software, released under the
+[GNU Affero General Public License v3.0](LICENSE). If you run a modified version as a network
+service, the AGPL requires you to offer its source to the users who interact with it — the sidebar
+footer's source link is where cfdyn itself honours that.
+
+The upstream updater, favonia/cloudflare-ddns, is a separate work under its own licence (Apache
+2.0) and is used as published, not linked or modified — running it beside cfdyn does not bring it
+under this licence.

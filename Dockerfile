@@ -7,7 +7,7 @@ LABEL org.opencontainers.image.title="cfdyn" \
       org.opencontainers.image.description="Web console for favonia/cloudflare-ddns: manage domains, tokens and setup from a browser" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.source="https://github.com/hyprlab/cfdyn" \
-      org.opencontainers.image.licenses="MIT"
+      org.opencontainers.image.licenses="AGPL-3.0-only"
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

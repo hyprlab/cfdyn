@@ -41,6 +41,7 @@ First stable release.
 
 ### Notes
 
+- Licensed under the GNU Affero General Public License v3.0.
 - Verified against upstream cloudflare-ddns **v1.16.2**.
 - Nothing from the upstream project is forked, vendored or rebuilt; it runs as published.
 
