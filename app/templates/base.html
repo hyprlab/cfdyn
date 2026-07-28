@@ -1,4 +1,4 @@
-{% from "_macros.html" import icon %}
+{% from "_macros.html" import icon, logo %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,14 +7,14 @@
 <meta name="color-scheme" content="light dark">
 <title>{% block title %}cfdyn{% endblock %}</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='4' height='16' fill='%231F49D8'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%23F6821F' d='M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z'/></svg>">
 </head>
 <body{% block bodyattrs %}{% endblock %}>
 {% block shell %}
 <div class="shell">
   <aside class="rail">
     <div class="brand">
-      <a class="wordmark" href="{{ url_for('main.dashboard') }}">cfdyn</a>
+      <a class="wordmark" href="{{ url_for('main.dashboard') }}">{{ logo(20) }}cfdyn</a>
       <div class="sub">cloudflare ddns console</div>
     </div>
     <nav class="nav">

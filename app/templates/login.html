@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% from "_macros.html" import logo %}
 {% block title %}Sign in · cfdyn{% endblock %}
 {% block shell %}
 <div class="centre">
   <div class="panel">
-    <div class="mark">cfdyn</div>
+    <div class="mark">{{ logo(22) }}cfdyn</div>
     <p class="tagline">Keeps your hostnames pointed at this network.</p>
     {% include "_flashes.html" %}
     <div class="card">

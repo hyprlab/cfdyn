@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import icon, families_control %}
+{% from "_macros.html" import icon, families_control, logo %}
 {% block title %}Set up · cfdyn{% endblock %}
 
 {% set step_names = {'password': 'Password', 'token': 'Token', 'hostnames': 'Hostnames',
@@ -8,7 +8,7 @@
 {% block shell %}
 <div class="centre">
   <div class="panel {{ 'wide' if step in ['hostnames', 'review', 'schedule'] }}">
-    <div class="mark">cfdyn</div>
+    <div class="mark">{{ logo(22) }}cfdyn</div>
     <p class="tagline">Five steps to hostnames that follow this network.</p>
 
     <ol class="steps">
