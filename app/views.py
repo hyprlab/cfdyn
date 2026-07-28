@@ -76,7 +76,9 @@ def _dashboard_state() -> dict:
 
 @bp.get("/healthz")
 def healthz():
-    return {"ok": True, "time": time.time()}
+    from . import __version__
+
+    return {"ok": True, "version": __version__, "time": time.time()}
 
 
 @bp.route("/login", methods=["GET", "POST"])

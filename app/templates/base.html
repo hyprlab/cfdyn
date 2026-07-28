@@ -27,6 +27,8 @@
     </nav>
     <div class="rail-foot">
       <span>Runs <a href="{{ upstream_url }}" target="_blank" rel="noreferrer noopener">favonia/cloudflare-ddns</a> unmodified.</span>
+      <span class="version"><a href="https://github.com/hyprlab/cfdyn/releases" target="_blank"
+        rel="noreferrer noopener">cfdyn v{{ version }}</a></span>
       <form method="post" action="{{ url_for('main.logout') }}">
         <button class="btn ghost sm" type="submit">{{ icon('exit') }} Sign out</button>
       </form>

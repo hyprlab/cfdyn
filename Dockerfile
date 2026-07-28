@@ -1,5 +1,14 @@
 FROM python:3.12-slim
 
+# Passed by the release build; the runtime version always comes from
+# app/__init__.py, which is the single source of truth.
+ARG VERSION=dev
+LABEL org.opencontainers.image.title="cfdyn" \
+      org.opencontainers.image.description="Web console for favonia/cloudflare-ddns: manage domains, tokens and setup from a browser" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.source="https://github.com/hyprlab/cfdyn" \
+      org.opencontainers.image.licenses="MIT"
+
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     CFDYN_DATA_DIR=/data \

@@ -202,6 +202,9 @@ h3 { font-size: 14px; letter-spacing: -0.012em; }
   gap: 6px;
 }
 .rail-foot a { color: var(--muted); }
+.rail-foot .version { font-variant-numeric: tabular-nums; }
+.rail-foot .version a { text-decoration: none; }
+.rail-foot .version a:hover { text-decoration: underline; }
 
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 34px var(--pad) 72px; }

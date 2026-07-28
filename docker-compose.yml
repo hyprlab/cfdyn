@@ -1,16 +1,18 @@
 # cfdyn — a graphical console for favonia/cloudflare-ddns
+# https://github.com/hyprlab/cfdyn
 #
 # Only ONE service is declared here. The cloudflare-ddns container itself is
 # created and managed by cfdyn at runtime, straight from the upstream published
 # image (favonia/cloudflare-ddns:1). That keeps upstream fully independent:
-# updates arrive by pulling their tag, not by anything vendored in this repo.
+# their fixes arrive by pulling their tag, not by anything vendored here.
 #
 #   docker compose up -d   →   open http://localhost:8787
+#
+# Developers: docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 
 services:
   cfdyn:
-    build: .
-    image: cfdyn:local
+    image: hyprlab/cfdyn:${CFDYN_IMAGE_TAG:-1}
     container_name: cfdyn
     restart: unless-stopped
     ports:
@@ -24,7 +26,7 @@ services:
       CFDYN_DDNS_USER: "${CFDYN_DDNS_USER:-1000:1000}"
       TZ: "${TZ:-UTC}"
     volumes:
-      # Root-equivalent access — see the security note in README.md.
+      # Root-equivalent access — see the security notes in README.md.
       - /var/run/docker.sock:/var/run/docker.sock
       - cfdyn-data:/data
       # Shared with the managed ddns container so the API token can be passed as

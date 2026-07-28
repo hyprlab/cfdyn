@@ -1,0 +1,11 @@
+# Development override: build the image from this checkout instead of pulling.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+
+services:
+  cfdyn:
+    build:
+      context: .
+      args:
+        VERSION: dev
+    image: hyprlab/cfdyn:dev

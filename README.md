@@ -1,187 +1,327 @@
 # cfdyn
 
-A graphical console for [favonia/cloudflare-ddns](https://github.com/favonia/cloudflare-ddns).
+**A graphical console for [favonia/cloudflare-ddns](https://github.com/favonia/cloudflare-ddns).**
+
+[![Docker Hub](https://img.shields.io/docker/v/hyprlab/cfdyn?label=docker%20hub&sort=semver)](https://hub.docker.com/r/hyprlab/cfdyn)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 `cloudflare-ddns` is an excellent dynamic-DNS updater configured entirely through environment
 variables. cfdyn puts a web interface in front of it: pick hostnames from your actual Cloudflare
-zones, set the schedule, and let it install and run the updater for you.
+zones, set the schedule, and let it install and run the updater for you — no YAML editing, no
+reading a variable reference, no `docker run` incantations.
 
-```
+- **Five-step setup wizard** — password, token, hostnames, schedule, done. The token is verified
+  against Cloudflare before anything saves, and hostnames are picked from your real zones instead
+  of typed from memory.
+- **Live overview** — the address your network currently presents, whether the updater is running,
+  and a minute-by-minute pulse rail showing whether your DNS records actually agree with reality.
+- **One-click upstream updates** — the updater is favonia's published image, run unmodified. Their
+  bug fixes reach you the moment you press *Install update* (or automatically, if you opt in).
+
+---
+
+## Table of contents
+
+- [Quick start](#quick-start)
+- [The complete docker-compose.yml](#the-complete-docker-composeyml)
+- [First-run setup](#first-run-setup)
+- [Creating the Cloudflare API token](#creating-the-cloudflare-api-token)
+- [Using the console](#using-the-console)
+- [Configuration reference](#configuration-reference)
+- [How updates work](#how-updates-work)
+- [Security notes](#security-notes)
+- [Troubleshooting](#troubleshooting)
+- [FAQ](#faq)
+- [Development](#development)
+- [Relationship to the upstream project](#relationship-to-the-upstream-project)
+
+---
+
+## Quick start
+
+Requirements: a Linux host with Docker and the compose plugin (`docker compose version` to check),
+and a Cloudflare account with at least one zone.
+
+```bash
+mkdir cfdyn && cd cfdyn
+curl -fsSLO https://raw.githubusercontent.com/hyprlab/cfdyn/main/docker-compose.yml
 docker compose up -d
 ```
 
-Then open **http://localhost:8787** and follow the five setup steps.
+Then open **http://your-server-ip:8787** and follow the wizard. That's the whole install — cfdyn
+pulls and configures the DDNS updater itself during setup.
 
----
+Prefer to paste instead of download? The complete compose file is below.
 
-## How it relates to the upstream project
+## The complete docker-compose.yml
 
-**cfdyn does not fork, vendor, patch or rebuild `cloudflare-ddns`.** It pulls the published image
-from Docker Hub and runs it as a sibling container with the hardening upstream's README recommends
-(`read_only`, `cap_drop: all`, `no-new-privileges`, a non-root user, host networking).
+```yaml
+# cfdyn — a graphical console for favonia/cloudflare-ddns
+# https://github.com/hyprlab/cfdyn
+#
+# Only ONE service is declared here. The cloudflare-ddns container itself is
+# created and managed by cfdyn at runtime, straight from the upstream published
+# image (favonia/cloudflare-ddns:1). That keeps upstream fully independent:
+# their fixes arrive by pulling their tag, not by anything vendored here.
+#
+#   docker compose up -d   →   open http://localhost:8787
 
-That separation is deliberate, and it's what keeps upstream independent:
+services:
+  cfdyn:
+    image: hyprlab/cfdyn:${CFDYN_IMAGE_TAG:-1}
+    container_name: cfdyn
+    restart: unless-stopped
+    ports:
+      - "${CFDYN_PORT:-8787}:8787"
+    environment:
+      # Image the console manages. Tag "1" tracks upstream's stable v1.x line.
+      CFDYN_DDNS_IMAGE: "${CFDYN_DDNS_IMAGE:-favonia/cloudflare-ddns}"
+      CFDYN_DDNS_TAG: "${CFDYN_DDNS_TAG:-1}"
+      CFDYN_DDNS_CONTAINER_NAME: "${CFDYN_DDNS_CONTAINER_NAME:-cloudflare-ddns}"
+      # UID:GID the managed ddns container drops to. Must be able to read /secrets.
+      CFDYN_DDNS_USER: "${CFDYN_DDNS_USER:-1000:1000}"
+      TZ: "${TZ:-UTC}"
+    volumes:
+      # Root-equivalent access — see the security notes in README.md.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - cfdyn-data:/data
+      # Shared with the managed ddns container so the API token can be passed as
+      # a file (CLOUDFLARE_API_TOKEN_FILE) instead of an inspectable env var.
+      - cfdyn-secrets:/secrets
+    security_opt:
+      - no-new-privileges:true
 
-| | |
-|---|---|
-| **Where the updater comes from** | `favonia/cloudflare-ddns:1` on Docker Hub — the tag upstream maintains for their stable v1.x line |
-| **How you get their fixes** | *Updater → Check for updates* pulls the tag; *Install update* recreates the container on the new image |
-| **Automatic updates** | Off by default. Enable a daily check, and optionally automatic install, under *Token & access* |
-| **What cfdyn contributes** | Only the environment block, and pressing the buttons |
+volumes:
+  cfdyn-data:
+  cfdyn-secrets:
+```
 
-Because cfdyn only supplies configuration, an upstream release needs nothing from this project to
-reach you. If upstream adds an option, it's one entry in `app/schema.py` to surface it in the UI —
-and until then you can still set it, because unknown options simply pass through as-is.
+Every `${VAR:-default}` can be overridden with a `.env` file next to the compose file — see the
+[configuration reference](#configuration-reference). Most installs need no `.env` at all.
 
-Verified against upstream **v1.16.2**.
+## First-run setup
 
----
+The wizard walks five steps. Nothing touches Cloudflare until the final one.
 
-## What the console does
+1. **Password.** The console can rewrite your DNS, so it locks itself first. Ten characters
+   minimum, hashed with scrypt, five-minute lockout after eight failed tries.
+2. **Token.** Paste a Cloudflare API token ([how to create one](#creating-the-cloudflare-api-token)).
+   cfdyn verifies it against Cloudflare immediately — a mispasted token fails here, not silently
+   later — and tells you how many zones it can edit.
+3. **Hostnames.** Pick from the A/AAAA records that already exist in your zones, or type new
+   hostnames — they don't need to exist yet; the updater creates the records. Tick *Proxy* on any
+   hostname whose traffic should route through Cloudflare rather than exposing your address.
+4. **Schedule.** How often to check (default: every 5 minutes), the record TTL, and IPv6 detection.
+   **If your network has no IPv6, set IPv6 detection to Off** — it saves the updater logging a
+   failure every cycle that it can't do anything about.
+5. **Review.** See the hostnames and the exact container configuration that will be created, then
+   *Install and start*. cfdyn pulls `favonia/cloudflare-ddns:1`, starts it with your settings, and
+   takes you to the overview.
 
-**Setup wizard.** Five steps: set a console password, paste a Cloudflare API token, pick hostnames,
-choose a schedule, review. The token is checked against Cloudflare before anything is saved, and the
-hostname picker lists the A/AAAA records that already exist in your zones rather than asking you to
-type them from memory.
+## Creating the Cloudflare API token
 
-**Overview.** The address this network currently presents to the world, whether the updater is
-running, and a *pulse rail* — one bar per minute-sample, coloured by whether your DNS records
-actually agree with that address. These are cfdyn's own measurements taken against the Cloudflare
-API, not text scraped out of somebody else's log format.
+1. Open [dash.cloudflare.com/profile/api-tokens](https://dash.cloudflare.com/profile/api-tokens).
+2. **Create Token → Create Custom Token.**
+3. Under *Permissions*, add: **Zone → DNS → Edit**.
+4. Under *Zone Resources*, select the specific zones you want cfdyn to manage — not *All zones*,
+   unless you really mean it.
+5. Only if you plan to maintain WAF lists: add **Account → Account Filter Lists → Edit**.
+6. Create the token and paste it into the wizard. cfdyn stores it encrypted; you won't need it again.
 
-**Hostnames.** Add and remove hostnames, choose IPv4 / IPv6 / both per hostname, and toggle
-Cloudflare proxying. Each row shows the live DNS record beside the detected address, so a hostname
-that has fallen behind is visible at a glance. Removing a hostname from cfdyn never touches its DNS
-record.
+A token can be replaced at any time under **Token & access**, and the new one is verified before it
+takes effect.
 
-*In Cloudflare, not managed here* lists A and AAAA records that exist in your zones but that cfdyn
-isn't updating — so a record you added in the Cloudflare dashboard shows up here rather than having
-to be retyped. Tick the ones you want and *Manage selected* takes them on, defaulting each to the
-record types it already has. **Check for new records** re-reads every authorized zone from
-Cloudflare, ignoring anything cached; zone and record listings are otherwise cached for five minutes
-to keep page loads cheap. Accounts with more than 12 zones have the extra ones read on request
-rather than on every page view, and the page says which were skipped.
+## Using the console
 
-**Settings.** Every option the updater understands, grouped and explained, with advanced ones hidden
-behind a toggle. Anything left at its default is omitted from the container entirely, so
-*Generated configuration* shows only what you actually changed — and doubles as a working
-`docker-compose.yml` if you ever want to run the updater without cfdyn.
+**Overview.** The current public address (IPv4 and IPv6), the updater's state, and the *sync
+history* rail — one bar per minute, green when your DNS records match the detected address, amber
+when a record has fallen behind, red when something is wrong. These are cfdyn's own measurements
+against the Cloudflare API, not text scraped from logs.
 
-**Updater.** Container state, image digest, start/stop/restart, update checking, and a live log tail.
+**Hostnames.** The managed list, with each hostname's live DNS record shown beside the detected
+address so a stale record is visible at a glance. *In Cloudflare, not managed here* lists records
+that exist in your zones but aren't being updated — a record you added in the Cloudflare dashboard
+appears there, ready to take on with one click, defaulting to the record types it already has.
+*Check for new records* re-reads every authorized zone, bypassing caches.
 
----
+**Settings.** Every option the upstream updater understands, grouped and explained in plain
+language, with rarely-needed ones behind a *Show advanced options* toggle. Anything left at its
+default is omitted from the container, so the *Generated configuration* preview shows only what you
+actually changed — and doubles as a standalone `docker-compose.yml` for the updater if you ever
+want to run it without cfdyn.
 
-## Configuration
+**Container & logs.** Start, stop, restart, or recreate the updater; check for and install upstream
+image updates; tail the updater's log live.
 
-Copy `.env.example` to `.env` if you want to change any of these. All are optional.
+**Token & access.** Replace the Cloudflare token, change the console password, control automatic
+update checking, and switch the updater between host and bridge networking.
+
+> **Saving vs. applying.** Saving stores a change; **Apply** recreates the updater container with
+> it. cfdyn compares the running container against your configuration and shows an *Unapplied
+> changes* banner whenever they differ, so nothing silently sits half-done.
+
+## Configuration reference
+
+All of these go in a `.env` file next to `docker-compose.yml`. Everything is optional.
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `CFDYN_PORT` | `8787` | Port the console listens on |
-| `CFDYN_DDNS_IMAGE` | `favonia/cloudflare-ddns` | Upstream image to manage |
-| `CFDYN_DDNS_TAG` | `1` | Tag to track. `1` follows upstream's stable v1.x line |
-| `CFDYN_DDNS_CONTAINER_NAME` | `cloudflare-ddns` | Name of the managed container |
+| `CFDYN_IMAGE_TAG` | `1` | cfdyn image tag to run (`1` tracks the stable 1.x line) |
+| `CFDYN_DDNS_IMAGE` | `favonia/cloudflare-ddns` | Upstream updater image |
+| `CFDYN_DDNS_TAG` | `1` | Updater tag to track — `1` is upstream's stable v1.x line |
+| `CFDYN_DDNS_CONTAINER_NAME` | `cloudflare-ddns` | Name of the managed updater container |
 | `CFDYN_DDNS_USER` | `1000:1000` | UID:GID the updater drops to |
-| `CFDYN_SESSION_SECRET` | generated | Session signing key; generated and stored if unset |
+| `TZ` | `UTC` | Timezone for the console and cron schedules |
+
+Advanced, set as environment variables on the cfdyn service itself:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `CFDYN_SESSION_SECRET` | generated | Session signing key; generated and persisted if unset |
 | `CFDYN_SECRET_KEY` | generated | Fernet key for the token at rest; generated at `/data/secret.key` (0600) if unset |
-| `CFDYN_HTTPS` | `false` | Set `true` when behind an HTTPS proxy, to mark the session cookie Secure |
-| `TZ` | `UTC` | Timezone for the console and for cron schedules |
+| `CFDYN_HTTPS` | `false` | Set `true` behind an HTTPS reverse proxy, to mark the session cookie Secure |
 
-### The Cloudflare API token
+Everything about DNS behaviour — schedule, TTL, proxying, IP detection, notifications
+(Healthchecks.io, Uptime Kuma, shoutrrr), WAF lists — is configured in the web UI under
+**Settings**, not in this file.
 
-Create one at **Cloudflare → My Profile → API Tokens → Create Custom Token** with:
+## How updates work
 
-- `Zone · DNS · Edit` on the zones you want updated — **required**
-- `Account · Account Filter Lists · Edit` — only if you use WAF lists
+Two separate things update independently, by design:
 
-Scope it to just the zones you need. The console verifies it before saving.
+**The updater (favonia/cloudflare-ddns).** cfdyn never forks, vendors, patches or rebuilds it. It
+pulls the published `favonia/cloudflare-ddns:1` image and runs it as a sibling container with the
+hardening upstream's README recommends (`read_only`, `cap_drop: all`, `no-new-privileges`,
+non-root). *Check for updates* pulls the tag — always safe, the running container is untouched —
+and *Install update* recreates the container on the new image. Under **Token & access** you can
+enable a daily automatic check, and optionally automatic installs. An upstream release needs
+nothing from this project to reach you.
 
----
+**cfdyn itself.** Standard image update:
+
+```bash
+docker compose pull && docker compose up -d
+```
+
+Your password, token, hostnames and settings live in the `cfdyn-data` volume and survive updates
+and recreations. The running DDNS updater isn't touched by a cfdyn update.
 
 ## Security notes
 
-Read these before exposing the console anywhere beyond your own machine.
+Read these before exposing the console beyond your own machine.
 
-**The Docker socket is mounted, and that is root-equivalent.** Anything able to talk to
-`/var/run/docker.sock` can start a privileged container and take over the host. This is inherent to
-managing a sibling container — it is the same trust you extend to Watchtower or Portainer. If you
-aren't comfortable with it, run the updater yourself using the snippet under *Settings → Generated
-configuration* and don't run cfdyn at all.
+- **The Docker socket is root-equivalent.** Anything that can talk to `/var/run/docker.sock` can
+  control the host. Managing a sibling container requires it — the same trust you extend to
+  Watchtower or Portainer. If that's not acceptable, run the updater yourself using the snippet
+  under *Settings → Generated configuration* and skip cfdyn entirely.
+- **The API token is handled carefully.** Encrypted at rest (Fernet, key at `/data/secret.key`,
+  mode 0600), and delivered to the updater as a file in a private volume via
+  `CLOUDFLARE_API_TOKEN_FILE` — upstream's own supported mechanism — so it never appears in
+  `docker inspect` on the updater container. Scope the token to only the zones you manage.
+- **The console is password-locked** from first run, with scrypt hashing and a login lockout.
+- **Keep it off the public internet.** There is no TLS and no multi-user model. LAN or VPN only;
+  if you front it with an HTTPS reverse proxy, set `CFDYN_HTTPS=true`.
 
-**The API token is handled carefully.** It's encrypted at rest with Fernet, under a key stored at
-`/data/secret.key` with mode 0600. It's delivered to the updater by writing it to a file in a private
-shared volume and passing `CLOUDFLARE_API_TOKEN_FILE` — upstream's own supported mechanism — so it
-never appears in `docker inspect` on the updater container.
+## Troubleshooting
 
-**The console requires a password**, set during setup, hashed with scrypt, with a five-minute lockout
-after eight failed attempts.
+**"Docker is out of reach" on the overview.**
+The socket isn't mounted or isn't readable. Confirm the compose file includes
+`/var/run/docker.sock:/var/run/docker.sock` and that the Docker daemon is running.
 
-**Don't put it on the public internet.** There's no TLS, no rate limiting beyond the login lockout,
-and no multi-user model. Keep it on your LAN, or behind a reverse proxy and a VPN. If you do front it
-with HTTPS, set `CFDYN_HTTPS=true` so the session cookie is marked Secure.
+**A record I added in Cloudflare doesn't show up.**
+Hostnames → *Check for new records*. Zone listings are cached for five minutes, so it would also
+appear on its own shortly. New records land in *In Cloudflare, not managed here* until you take
+them on.
 
-**Forgot the console password?** Delete the `password_hash` row from `/data/cfdyn.db` in the
-`cfdyn-data` volume and setup will start over. Your token and hostnames are untouched.
+**The updater logs IPv6 failures every cycle.**
+Your network has no working IPv6. Settings → *IPv6 detection* → **Off**, then Apply.
 
----
+**Another machine on the LAN can't reach the console.**
+Check the host firewall (`sudo ufw status`). Docker-published ports usually bypass ufw via its own
+iptables chains, but restrictive setups differ.
 
-## Notes on behaviour worth knowing
+**I forgot the console password.**
+Delete the `password_hash` row from the settings table in `/data/cfdyn.db` (inside the `cfdyn-data`
+volume) and restart; setup starts over. Token and hostnames are untouched:
 
-**Per-hostname proxying.** Upstream takes a single `PROXIED` value, but it accepts a small expression
-language. When some of your hostnames are proxied and others aren't, cfdyn compiles the per-hostname
-toggles into an expression such as `is(vpn.example.com) || is(nas.example.com)`. When they all agree
-it emits a plain `true` or `false`.
+```bash
+docker exec cfdyn python -c "
+import sqlite3; c = sqlite3.connect('/data/cfdyn.db')
+c.execute(\"DELETE FROM settings WHERE key IN ('password_hash','setup_complete')\"); c.commit()"
+docker restart cfdyn
+```
 
-**Proxying only applies to new records.** Upstream never changes the proxy status of a record that
-already exists — so does cfdyn's toggle, since it just feeds that value through. Change an existing
-record's proxy status in the Cloudflare dashboard.
+**Records went stale while the console was stopped.**
+The console and the updater are separate containers. The updater keeps running — and keeps
+updating DNS — even when cfdyn is down. cfdyn only needs to be up when you want to look at or
+change something.
 
-**Changes need applying.** Saving stores a setting; applying recreates the updater with it. cfdyn
-compares the running container's environment against your configuration and shows an *Unapplied
-changes* banner whenever they differ, so nothing silently sits unsaved.
+## FAQ
 
-**IPv6.** If your network has no IPv6, set *IPv6 detection* to **Off**. Otherwise the updater will
-log a detection failure on every cycle that it can't do anything about. Docker in particular needs
-extra setup for IPv6 — this is why the managed container uses host networking by default.
+**Does cfdyn write my DNS records?**
+No. The upstream updater does all record writing. cfdyn's own Cloudflare access is read-only —
+verifying tokens, listing zones and records, comparing them against the detected address.
 
-**`@once` schedules.** Setting the schedule to `@once` makes the updater check a single time and
-exit. cfdyn recognises this and reports a clean exit as success rather than a failure.
+**Can some hostnames be proxied and others not?**
+Yes. Upstream takes a single `PROXIED` value but accepts an expression language; cfdyn compiles
+per-hostname toggles into `is(a) || is(b)` form when hostnames disagree.
 
----
+**Why don't proxy toggles change existing records?**
+Upstream never alters the proxy status of a record that already exists, and cfdyn feeds that value
+straight through. Change an existing record's proxy status in the Cloudflare dashboard.
+
+**What happens to DNS records when I remove a hostname from cfdyn?**
+Nothing. The record is left exactly as it is; cfdyn just stops updating it.
+
+**Can I run the updater with `DELETE_ON_STOP` or `@once`?**
+Yes — both are in Settings. cfdyn understands `@once` (a clean exit is reported as success, not a
+crash).
+
+**Where is my data?**
+Everything is in the `cfdyn-data` Docker volume: an SQLite database plus the encryption key.
+Back up that volume and you've backed up cfdyn.
 
 ## Development
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+git clone https://github.com/hyprlab/cfdyn && cd cfdyn
+
+# containerised
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+
+# or bare
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 CFDYN_DATA_DIR=./data CFDYN_SECRETS_DIR=./secrets .venv/bin/python -m app.wsgi
 ```
 
-The console runs fine outside Docker; without a reachable Docker socket it degrades to read-only and
-tells you so instead of failing.
-
-### Layout
+Without a reachable Docker socket the console degrades to read-only and says so, which makes UI
+work pleasant outside a container.
 
 | File | Role |
 |---|---|
 | `app/schema.py` | Every upstream option, typed and documented. **The one file to edit when upstream changes.** |
-| `app/ddns.py` | Docker lifecycle for the upstream container: pull, create, update, logs |
-| `app/cloudflare.py` | Read-only Cloudflare client — verify tokens, list zones and records, detect addresses |
+| `app/ddns.py` | Docker lifecycle for the updater: pull, create, update, logs |
+| `app/cloudflare.py` | Read-only Cloudflare client and address detection |
 | `app/store.py` | SQLite persistence and token encryption |
 | `app/monitor.py` | Background sampler feeding the pulse rail |
 | `app/views.py` | Routes |
+| `app/__init__.py` | App factory — **and the single source of the version number** (`__version__`), which flows to the UI footer and `/healthz` |
 | `app/static/app.css` | The whole design system; no CDN, no build step |
 
-### Tracking an upstream release
+The version lives in exactly one place: `__version__` in `app/__init__.py`. The sidebar footer and
+`/healthz` read it at runtime, and the release build stamps it into the image's OCI labels — bump
+that one string and everything follows.
 
-1. Read upstream's release notes.
-2. Add, change or remove entries in `OPTIONS` in `app/schema.py`.
-3. Everything else — the settings UI, validation, the generated container config — follows from that
-   table automatically.
+## Relationship to the upstream project
 
----
+cfdyn is an independent companion to
+[favonia/cloudflare-ddns](https://github.com/favonia/cloudflare-ddns) and is not affiliated with or
+endorsed by it. The upstream image is used exactly as published, under its own licence. All credit
+for the actual DNS updating — which is the hard part — belongs upstream.
+
+Verified against upstream **v1.16.2**.
 
 ## Licence
 
-cfdyn is independent of the upstream project and is not affiliated with or endorsed by it.
-`favonia/cloudflare-ddns` is used as published, under its own licence.
+[MIT](LICENSE).
