@@ -22,6 +22,28 @@
 </div>
 {% endif %}
 
+<div class="syncbar">
+  <div>
+    <span class="eyebrow">Cloudflare</span>
+    <p class="small dim">
+      {% if last_sync %}Last read {{ last_sync | timeago }}.{% else %}Reading zones as needed.{% endif %}
+      Added a record in the Cloudflare dashboard? Read it again to pick it up.
+    </p>
+  </div>
+  <form method="post" action="{{ url_for('main.hostnames_refresh') }}">
+    <button class="btn sm" type="submit">{{ icon('refresh') }} Check for new records</button>
+  </form>
+</div>
+
+{% if skipped_zones %}
+<div class="banner info">
+  <div class="body">
+    <strong>{{ skipped_zones|length }} zone{{ 's' if skipped_zones|length != 1 }} not read automatically</strong>
+    <p>{{ skipped_zones | join(', ') }} — use <em>Check for new records</em> to include {{ 'them' if skipped_zones|length != 1 else 'it' }}.</p>
+  </div>
+</div>
+{% endif %}
+
 <div class="card">
   <div class="card-head">
     <h2>Add a hostname</h2>
@@ -57,6 +79,64 @@
     </form>
   </div>
 </div>
+
+{% if available %}
+<div class="card">
+  <div class="card-head">
+    <h2>In Cloudflare, not managed here</h2>
+    <span class="hint">{{ available_count }} hostname{{ 's' if available_count != 1 }} found</span>
+  </div>
+  <div class="card-body">
+    <p class="lede">These A and AAAA records already exist in your zones. Take one on and cfdyn will
+      keep it pointed at this network.</p>
+
+    <form method="post" action="{{ url_for('main.hostnames_import') }}" style="margin-top:20px">
+      {% for group in available %}
+      <div class="zone-block">
+        <header>
+          <span class="name">{{ group.zone.name }}</span>
+          <span class="eyebrow">{{ group.records|length }} hostname{{ 's' if group.records|length != 1 }}</span>
+        </header>
+        {% for r in group.records %}
+        {% set rid = 'imp-' ~ group.zone.id ~ '-' ~ loop.index %}
+        <div class="pick">
+          <input type="checkbox" id="{{ rid }}" name="hostname" value="{{ r.name }}">
+          <label class="name" for="{{ rid }}">
+            {{ r.name }}
+            <span class="dim small" style="font-family:var(--sans)">
+              {% for t in r.types %}{{ r.content[t] }}{{ ' · ' if not loop.last }}{% endfor %}
+            </span>
+          </label>
+          <span class="types">
+            {% for t in r.types %}
+              <span class="type-tag {{ 'aaaa' if t == 'AAAA' }}">{{ t }}</span>
+              <input type="hidden" name="types__{{ r.name }}" value="{{ t }}">
+            {% endfor %}
+          </span>
+          <label class="small dim" style="display:flex;gap:6px;align-items:center;cursor:pointer">
+            <input type="checkbox" name="proxied" value="{{ r.name }}" {{ 'checked' if r.proxied }}> Proxy
+          </label>
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+
+      <div class="field" style="margin-top:20px">
+        <span class="field-label">Which addresses to manage</span>
+        <div class="help">Matching keeps each hostname to the record types it already has.</div>
+        <div class="segmented" role="group" aria-label="Address families">
+          <label><input type="radio" name="families" value="match" checked><span>Match what exists</span></label>
+          <label><input type="radio" name="families" value="both"><span>IPv4 + IPv6</span></label>
+          <label><input type="radio" name="families" value="ip4"><span>IPv4</span></label>
+          <label><input type="radio" name="families" value="ip6"><span>IPv6</span></label>
+        </div>
+      </div>
+
+      <button class="btn primary" type="submit">{{ icon('plus') }} Manage selected</button>
+    </form>
+  </div>
+</div>
+{% endif %}
 
 <div class="card">
   <div class="card-head">

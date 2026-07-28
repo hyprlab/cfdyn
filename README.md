@@ -54,6 +54,14 @@ Cloudflare proxying. Each row shows the live DNS record beside the detected addr
 that has fallen behind is visible at a glance. Removing a hostname from cfdyn never touches its DNS
 record.
 
+*In Cloudflare, not managed here* lists A and AAAA records that exist in your zones but that cfdyn
+isn't updating — so a record you added in the Cloudflare dashboard shows up here rather than having
+to be retyped. Tick the ones you want and *Manage selected* takes them on, defaulting each to the
+record types it already has. **Check for new records** re-reads every authorized zone from
+Cloudflare, ignoring anything cached; zone and record listings are otherwise cached for five minutes
+to keep page loads cheap. Accounts with more than 12 zones have the extra ones read on request
+rather than on every page view, and the page says which were skipped.
+
 **Settings.** Every option the updater understands, grouped and explained, with advanced ones hidden
 behind a toggle. Anything left at its default is omitted from the container entirely, so
 *Generated configuration* shows only what you actually changed — and doubles as a working

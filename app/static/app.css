@@ -505,6 +505,21 @@ td.right, th.right { text-align: right; }
 .flashes { margin-bottom: 20px; display: flex; flex-direction: column; gap: 10px; }
 .flashes .banner { margin-bottom: 0; }
 
+/* A quiet strip, not a card: refreshing is a utility, not a headline. */
+.syncbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r);
+  background: var(--sunk);
+}
+.syncbar p { margin-top: 2px; max-width: 66ch; }
+
 /* ---------- code / logs ---------- */
 .code {
   font-family: var(--mono);

@@ -374,6 +374,47 @@ def api_sample():
 # hostnames
 # --------------------------------------------------------------------------
 
+# How many zones to read automatically on a page view. Beyond this the page says
+# what it skipped and leaves the rest to an explicit refresh, so a account with a
+# lot of zones doesn't turn every page load into a hundred API calls.
+AUTO_SCAN_ZONE_LIMIT = 12
+
+
+def _scan_zones(token: str, zones: list[dict], *, force: bool = False) -> tuple[dict, dict, list]:
+    """Read A/AAAA records across zones.
+
+    Returns the live record map, the per-zone record lists, and the names of any
+    zones deliberately left unread.
+    """
+    live: dict[str, dict[str, str]] = {}
+    by_zone: dict[str, list[dict]] = {}
+    skipped: list[str] = []
+
+    managed_zone_ids = {d["zone_id"] for d in store.list_domains() if d["zone_id"]}
+
+    for index, zone in enumerate(zones):
+        zone_id = zone["id"]
+        # Zones holding something we manage are always read; the rest fill in up
+        # to the limit, or entirely when the user asked for a refresh.
+        wanted = force or zone_id in managed_zone_ids or index < AUTO_SCAN_ZONE_LIMIT
+        try:
+            if wanted:
+                records = cloudflare.record_cache.get(token, zone_id, force=force)
+            else:
+                records = cloudflare.record_cache.cached(zone_id)
+                if records is None:
+                    skipped.append(zone["name"])
+                    continue
+        except cloudflare.CloudflareError as exc:
+            flash(f"Couldn't read {zone['name']}: {exc}", "warn")
+            continue
+
+        by_zone[zone_id] = records
+        for record in records:
+            live.setdefault(record["name"], {})[record["type"]] = record["content"]
+    return live, by_zone, skipped
+
+
 @bp.get("/hostnames")
 @auth.login_required
 def hostnames():
@@ -382,24 +423,139 @@ def hostnames():
     domains = store.list_domains()
     sample = store.latest_sample() or {}
 
-    live: dict[str, dict[str, str]] = {}
-    if token and zones:
-        for zone_id in {d["zone_id"] for d in domains if d["zone_id"]}:
-            try:
-                for record in cloudflare.list_records(token, zone_id):
-                    live.setdefault(record["name"], {})[record["type"]] = record["content"]
-            except cloudflare.CloudflareError:
+    live, by_zone, skipped = _scan_zones(token, zones) if token else ({}, {}, [])
+
+    # Anything in Cloudflare that cfdyn isn't managing yet — the answer to
+    # "I added a record and it isn't here".
+    managed_names = {d["name"] for d in domains}
+    available: list[dict] = []
+    for zone in zones:
+        entries: dict[str, dict] = {}
+        for record in by_zone.get(zone["id"], []):
+            if record["name"] in managed_names:
                 continue
+            entry = entries.setdefault(
+                record["name"],
+                {"name": record["name"], "types": set(), "proxied": False, "content": {}},
+            )
+            entry["types"].add(record["type"])
+            entry["proxied"] = entry["proxied"] or record["proxied"]
+            entry["content"][record["type"]] = record["content"]
+        if entries:
+            available.append(
+                {
+                    "zone": zone,
+                    "records": sorted(
+                        ({**e, "types": sorted(e["types"])} for e in entries.values()),
+                        key=lambda e: e["name"],
+                    ),
+                }
+            )
 
     return render_template(
         "hostnames.html",
         domains=domains,
         zones=zones,
         live=live,
+        available=available,
+        available_count=sum(len(a["records"]) for a in available),
+        skipped_zones=skipped,
+        last_sync=store.get_setting("cf_last_sync", 0),
         detected_ip4=sample.get("ip4", ""),
         detected_ip6=sample.get("ip6", ""),
         drift=ddns.config_drift() if ddns.available() else False,
     )
+
+
+@bp.post("/hostnames/refresh")
+@auth.login_required
+def hostnames_refresh():
+    """Re-read every authorized zone and its records, ignoring anything cached."""
+    token = store.get_token()
+    if not token:
+        flash("Add a Cloudflare API token first.", "error")
+        return redirect(url_for("main.hostnames"))
+
+    cloudflare.zone_cache.invalidate()
+    cloudflare.record_cache.invalidate()
+    monitor.invalidate_records()
+    try:
+        zones = cloudflare.zone_cache.get(token, force=True)
+    except cloudflare.CloudflareError as exc:
+        flash(str(exc), "error")
+        return redirect(url_for("main.hostnames"))
+
+    live, _, _ = _scan_zones(token, zones, force=True)
+    store.set_setting("cf_last_sync", time.time())
+
+    known = {d["name"] for d in store.list_domains()}
+    new_count = len([name for name in live if name not in known])
+    flash(
+        f"Read {len(zones)} zone{'s' if len(zones) != 1 else ''} from Cloudflare. "
+        + (
+            f"{new_count} hostname{'s' if new_count != 1 else ''} here "
+            f"{'are' if new_count != 1 else 'is'} not managed yet."
+            if new_count
+            else "Everything in Cloudflare is already managed."
+        ),
+        "success",
+    )
+    return redirect(url_for("main.hostnames"))
+
+
+@bp.post("/hostnames/import")
+@auth.login_required
+def hostnames_import():
+    """Take on a set of records that already exist in Cloudflare."""
+    names = request.form.getlist("hostname")
+    if not names:
+        flash("Tick the hostnames you want cfdyn to manage.", "error")
+        return redirect(url_for("main.hostnames"))
+
+    token = store.get_token()
+    zones = cloudflare.zone_cache.get(token) if token else []
+    proxied = set(request.form.getlist("proxied"))
+    families = request.form.get("families", "match")
+
+    added = 0
+    for raw in names:
+        try:
+            name = schema.validate_domain(raw)
+        except schema.ValidationError as exc:
+            flash(str(exc), "warn")
+            continue
+        zone = cloudflare.match_zone(name, zones)
+        if zone is None:
+            flash(f"{name} isn't inside any zone this token can edit.", "warn")
+            continue
+
+        if families == "match":
+            # Follow whichever record types Cloudflare already has for the name.
+            types = set(request.form.getlist(f"types__{raw}"))
+            use_ip4 = "A" in types or not types
+            use_ip6 = "AAAA" in types
+        else:
+            use_ip4 = families in ("both", "ip4")
+            use_ip6 = families in ("both", "ip6")
+
+        store.add_domain(
+            name,
+            zone_name=zone["name"],
+            zone_id=zone["id"],
+            use_ip4=use_ip4,
+            use_ip6=use_ip6,
+            proxied=name in proxied,
+        )
+        added += 1
+
+    if added:
+        monitor.invalidate_records()
+        flash(
+            f"Now managing {added} hostname{'s' if added != 1 else ''}. "
+            "Apply the change to start updating them.",
+            "success",
+        )
+    return redirect(url_for("main.hostnames"))
 
 
 @bp.post("/hostnames/add")

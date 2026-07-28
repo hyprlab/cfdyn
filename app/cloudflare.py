@@ -187,4 +187,34 @@ class ZoneCache:
         self._fetched_at = 0.0
 
 
+class RecordCache:
+    """Per-zone A/AAAA records.
+
+    Records change more often than zones — that's the whole point of this tool —
+    so this exists to keep page loads cheap, not to hide changes. Anything the
+    user can do to ask for fresh data forces a refetch.
+    """
+
+    def __init__(self, ttl: float = 300.0) -> None:
+        self.ttl = ttl
+        self._by_zone: dict[str, tuple[float, list[dict[str, Any]]]] = {}
+
+    def get(self, token: str, zone_id: str, force: bool = False) -> list[dict[str, Any]]:
+        entry = self._by_zone.get(zone_id)
+        if force or entry is None or time.time() - entry[0] > self.ttl:
+            records = list_records(token, zone_id)
+            self._by_zone[zone_id] = (time.time(), records)
+            return records
+        return entry[1]
+
+    def cached(self, zone_id: str) -> list[dict[str, Any]] | None:
+        """Whatever is on hand for this zone, without touching the network."""
+        entry = self._by_zone.get(zone_id)
+        return entry[1] if entry else None
+
+    def invalidate(self) -> None:
+        self._by_zone.clear()
+
+
 zone_cache = ZoneCache()
+record_cache = RecordCache()
