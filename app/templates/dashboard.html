@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, state_pill %}
+{% block title %}Overview · cfdyn{% endblock %}
+
+{% block content %}
+{% set state = sample.state if sample else 'idle' %}
+
+{% if config_drift %}
+<div class="banner warn">
+  <div class="body">
+    <strong>Unapplied changes</strong>
+    <p>The updater is still running the previous configuration.</p>
+  </div>
+  <form method="post" action="{{ url_for('main.updater_action', action='apply') }}">
+    <button class="btn primary sm" type="submit">{{ icon('check') }} Apply now</button>
+  </form>
+</div>
+{% endif %}
+
+{% if not status.docker %}
+<div class="banner error">
+  <div class="body">
+    <strong>Docker is out of reach</strong>
+    <p>{{ status.error or "cfdyn can't manage the updater without access to the Docker socket." }}</p>
+  </div>
+</div>
+{% elif not status.exists %}
+<div class="banner info">
+  <div class="body">
+    <strong>The updater isn't installed yet</strong>
+    <p>cfdyn will pull {{ ddns_image }} and start it with your settings.</p>
+  </div>
+  <form method="post" action="{{ url_for('main.updater_action', action='apply') }}">
+    <button class="btn primary sm" type="submit">{{ icon('download') }} Install and start</button>
+  </form>
+</div>
+{% endif %}
+
+<!-- The readout: the address is the thing this whole product exists to chase. -->
+<section class="readout" id="readout">
+  <div class="readout-top">
+    <div class="addresses">
+      <div class="addr">
+        <span class="label"><span class="eyebrow">IPv4 · this network</span></span>
+        <span class="value {{ 'none' if not sample.ip4 }}" data-field="ip4">{{ sample.ip4 or 'No IPv4 detected' }}</span>
+      </div>
+      <div class="addr v6">
+        <span class="label"><span class="eyebrow">IPv6 · this network</span></span>
+        <span class="value {{ 'none' if not sample.ip6 }}" data-field="ip6">{{ sample.ip6 or 'No IPv6 detected' }}</span>
+      </div>
+    </div>
+    <div class="readout-status">
+      <span data-field="pill">{{ state_pill(state, status.running) }}</span>
+      <span class="small dim mono" data-field="checked">Checked {{ sample.ts | timeago if sample else 'never' }}</span>
+      <form method="post" action="{{ url_for('main.api_sample') }}" data-recheck>
+        <button class="btn sm ghost" type="submit">{{ icon('refresh') }} Check now</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="pulse">
+    <div class="pulse-head">
+      <span class="eyebrow">Sync history · last {{ samples|length }} checks</span>
+      <span class="small dim">one bar per minute</span>
+    </div>
+    <div class="pulse-rail" id="pulse" role="img"
+         aria-label="Sync history for the last {{ samples|length }} checks.">
+      {% for s in samples %}
+        <span class="tick {{ s.state }}{{ ' now' if loop.last }}"
+              title="{{ s.ts | clock }} — {{ s.state }}{{ ' · ' ~ s.ip4 if s.ip4 }}"></span>
+      {% else %}
+        {% for _ in range(60) %}<span class="tick idle"></span>{% endfor %}
+      {% endfor %}
+    </div>
+    <div class="pulse-legend">
+      <span><i style="background:var(--ok)"></i> In sync</span>
+      <span><i style="background:var(--warn)"></i> Records behind</span>
+      <span><i style="background:var(--bad)"></i> Not working</span>
+      <span><i style="background:var(--faint)"></i> Stopped</span>
+    </div>
+  </div>
+
+  <dl class="facts">
+    <div>
+      <dt class="eyebrow">Updater</dt>
+      <dd data-field="state">{{ status.state }}</dd>
+    </div>
+    <div>
+      <dt class="eyebrow">Hostnames</dt>
+      <dd>{{ domain_count }}</dd>
+    </div>
+    <div>
+      <dt class="eyebrow">Config applied</dt>
+      <dd>{{ last_applied | timeago }}</dd>
+    </div>
+    <div>
+      <dt class="eyebrow">Image</dt>
+      <dd class="small">{{ status.digest | shortid if status.digest else image }}</dd>
+    </div>
+  </dl>
+</section>
+
+<div class="card" style="margin-top:18px">
+  <div class="card-head">
+    <h2>Hostnames</h2>
+    <a class="btn sm" href="{{ url_for('main.hostnames') }}">Manage {{ icon('arrow') }}</a>
+  </div>
+  {% if domains %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Hostname</th><th>Records</th><th>Proxy</th><th class="right">State</th></tr>
+      </thead>
+      <tbody>
+        {% for d in domains %}
+        <tr>
+          <td class="host">{{ d.name }}<span class="zone">{{ d.zone_name or 'zone unknown' }}</span></td>
+          <td class="num small">
+            {% if d.use_ip4 %}<span class="type-tag">A</span>{% endif %}
+            {% if d.use_ip6 %}<span class="type-tag aaaa">AAAA</span>{% endif %}
+          </td>
+          <td class="small dim">{{ 'Through Cloudflare' if d.proxied else 'Direct' }}</td>
+          <td class="right">
+            {% if d.enabled %}<span class="pill ok sm">Managed</span>
+            {% else %}<span class="pill idle sm">Paused</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No hostnames yet</h3>
+    <p>Add the hostnames that should follow this network's address, and cfdyn will keep their DNS
+       records current.</p>
+    <a class="btn primary" href="{{ url_for('main.hostnames') }}">{{ icon('plus') }} Add a hostname</a>
+  </div>
+  {% endif %}
+</div>
+
+{% if events %}
+<div class="card">
+  <div class="card-head">
+    <h2>Recent activity</h2>
+    <a class="btn sm ghost" href="{{ url_for('main.updater') }}">Full log {{ icon('arrow') }}</a>
+  </div>
+  <div class="card-body">
+    <ul class="events">
+      {% for e in events %}
+      <li>
+        <span class="lvl {{ e.level }}"></span>
+        <time>{{ e.ts | timeago }}</time>
+        <span>{{ e.message }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>window.CFDYN_POLL = "{{ url_for('main.api_state') }}";</script>
+{% endblock %}

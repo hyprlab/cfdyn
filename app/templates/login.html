@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Sign in · cfdyn{% endblock %}
+{% block shell %}
+<div class="centre">
+  <div class="panel">
+    <div class="mark">cfdyn</div>
+    <p class="tagline">Keeps your hostnames pointed at this network.</p>
+    {% include "_flashes.html" %}
+    <div class="card">
+      <div class="card-body">
+        <form method="post" autocomplete="on">
+          <div class="field">
+            <label for="password">Console password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password"
+                   autofocus required>
+          </div>
+          <button class="btn primary wide" type="submit">Sign in</button>
+        </form>
+      </div>
+    </div>
+    <p class="small dim" style="text-align:center;margin-top:16px">
+      Forgot it? Delete <span class="mono">password_hash</span> from the console's database volume
+      and setup will start over.
+    </p>
+  </div>
+</div>
+{% endblock %}

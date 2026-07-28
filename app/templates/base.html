@@ -1,0 +1,47 @@
+{% from "_macros.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}cfdyn{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='4' height='16' fill='%231F49D8'/></svg>">
+</head>
+<body{% block bodyattrs %}{% endblock %}>
+{% block shell %}
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <a class="wordmark" href="{{ url_for('main.dashboard') }}">cfdyn</a>
+      <div class="sub">cloudflare ddns console</div>
+    </div>
+    <nav class="nav">
+      <a href="{{ url_for('main.dashboard') }}" class="{{ 'on' if request.endpoint == 'main.dashboard' }}">{{ icon('gauge') }} Overview</a>
+      <a href="{{ url_for('main.hostnames') }}" class="{{ 'on' if request.endpoint == 'main.hostnames' }}">{{ icon('globe') }} Hostnames</a>
+      <a href="{{ url_for('main.settings') }}" class="{{ 'on' if request.endpoint == 'main.settings' }}">{{ icon('sliders') }} Settings</a>
+      <div class="group eyebrow">Updater</div>
+      <a href="{{ url_for('main.updater') }}" class="{{ 'on' if request.endpoint == 'main.updater' }}">{{ icon('box') }} Container &amp; logs</a>
+      <a href="{{ url_for('main.account') }}" class="{{ 'on' if request.endpoint == 'main.account' }}">{{ icon('key') }} Token &amp; access</a>
+    </nav>
+    <div class="rail-foot">
+      <span>Runs <a href="{{ upstream_url }}" target="_blank" rel="noreferrer noopener">favonia/cloudflare-ddns</a> unmodified.</span>
+      <form method="post" action="{{ url_for('main.logout') }}">
+        <button class="btn ghost sm" type="submit">{{ icon('exit') }} Sign out</button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="wrap">
+      {% include "_flashes.html" %}
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

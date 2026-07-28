@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Token &amp; access · cfdyn{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">Token &amp; access</span>
+  <h1>Credentials and preferences</h1>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>Cloudflare API token</h2>
+    {% if token_hint %}<span class="hint mono">in use: {{ token_hint }} · added {{ token_set_at | clock }}</span>{% endif %}
+  </div>
+  <div class="card-body">
+    <p class="lede">Stored encrypted, and handed to the updater as a file rather than an environment
+      variable so it stays out of <span class="mono">docker inspect</span>.</p>
+
+    <div class="banner info" style="margin:18px 0">
+      <div class="body">
+        <strong>Permissions a token needs</strong>
+        <p style="margin-top:6px">
+          <span class="mono">{{ needed_dns }}</span> on every zone you manage.
+          Add <span class="mono">{{ needed_waf }}</span> only if you use WAF lists.
+        </p>
+      </div>
+    </div>
+
+    <form method="post">
+      <input type="hidden" name="action" value="token">
+      <div class="field">
+        <label for="token">Replace the token</label>
+        <div class="help">Checked against Cloudflare before it replaces the current one.</div>
+        <input id="token" name="token" type="password" autocomplete="off" spellcheck="false"
+               placeholder="v1.0-…" required>
+      </div>
+      <button class="btn primary" type="submit">Replace token</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>Console password</h2></div>
+  <div class="card-body">
+    <form method="post">
+      <input type="hidden" name="action" value="password">
+      <div class="grid-2">
+        <div class="field">
+          <label for="current">Current password</label>
+          <input id="current" name="current" type="password" autocomplete="current-password" required>
+        </div>
+        <div class="field">
+          <label for="new">New password</label>
+          <div class="help">At least 10 characters.</div>
+          <input id="new" name="new" type="password" autocomplete="new-password" required minlength="10">
+        </div>
+      </div>
+      <button class="btn primary" type="submit">Change password</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>Updater preferences</h2></div>
+  <div class="card-body">
+    <form method="post">
+      <input type="hidden" name="action" value="monitoring">
+      <div class="field inline">
+        <input type="checkbox" id="auto_update_check" name="auto_update_check" value="1"
+               {{ 'checked' if auto_update_check }}>
+        <div>
+          <span class="field-label">Check upstream for new images daily</span>
+          <div class="help">Pulls the image tag once a day. The running container is left alone.</div>
+        </div>
+      </div>
+      <div class="field inline">
+        <input type="checkbox" id="auto_update_apply" name="auto_update_apply" value="1"
+               {{ 'checked' if auto_update_apply }}>
+        <div>
+          <span class="field-label">Install new images automatically</span>
+          <div class="help">Recreates the updater whenever a new upstream image appears. Convenient,
+            but you won't get to read the release notes first.</div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="ddns_network_mode">Container network</label>
+        <div class="help">Host networking is what upstream recommends, and it's required if you detect
+          your address from a local interface rather than by asking Cloudflare.</div>
+        <select id="ddns_network_mode" name="ddns_network_mode">
+          <option value="host" {{ 'selected' if network_mode == 'host' }}>Host (recommended)</option>
+          <option value="bridge" {{ 'selected' if network_mode == 'bridge' }}>Bridge</option>
+        </select>
+      </div>
+      <button class="btn primary" type="submit">Save preferences</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

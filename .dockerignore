@@ -1,0 +1,10 @@
+.git
+.gitignore
+*.md
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+data/
+secrets/

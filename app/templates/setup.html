@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, families_control %}
+{% block title %}Set up · cfdyn{% endblock %}
+
+{% set step_names = {'password': 'Password', 'token': 'Token', 'hostnames': 'Hostnames',
+                     'schedule': 'Schedule', 'review': 'Review'} %}
+
+{% block shell %}
+<div class="centre">
+  <div class="panel {{ 'wide' if step in ['hostnames', 'review', 'schedule'] }}">
+    <div class="mark">cfdyn</div>
+    <p class="tagline">Five steps to hostnames that follow this network.</p>
+
+    <ol class="steps">
+      {% set order = steps | list %}
+      {% for s in order %}
+        {% set idx = loop.index0 %}
+        {% set cur = order.index(step) %}
+        <li class="{{ 'on' if s == step else ('done' if idx < cur else '') }}">
+          <div class="bar"></div><span class="name">{{ step_names[s] }}</span>
+        </li>
+      {% endfor %}
+    </ol>
+
+    {% include "_flashes.html" %}
+
+    <!-- ---------------------------------------------------------------- -->
+    {% if step == 'password' %}
+    <div class="card">
+      <div class="card-head"><h2>Lock the console</h2></div>
+      <div class="card-body">
+        <p class="lede" style="margin-bottom:18px">This console can rewrite your DNS, so it needs a
+          password. Anyone who reaches this page will be asked for it.</p>
+        <form method="post">
+          <div class="field">
+            <label for="password">New password</label>
+            <div class="help">At least 10 characters.</div>
+            <input id="password" name="password" type="password" autocomplete="new-password" required minlength="10" autofocus>
+          </div>
+          <div class="field">
+            <label for="confirm">Type it again</label>
+            <input id="confirm" name="confirm" type="password" autocomplete="new-password" required minlength="10">
+          </div>
+          <button class="btn primary wide" type="submit">Continue {{ icon('arrow') }}</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ---------------------------------------------------------------- -->
+    {% elif step == 'token' %}
+    <div class="card">
+      <div class="card-head"><h2>Connect Cloudflare</h2></div>
+      <div class="card-body">
+        <p class="lede">cfdyn needs an API token so it can see your zones, and so the updater can
+          edit records. Create one scoped to just the zones you want to manage.</p>
+
+        <div class="banner info" style="margin:18px 0">
+          <div class="body">
+            <strong>Making the token</strong>
+            <p style="margin-top:6px">
+              Open <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noreferrer noopener">Cloudflare&nbsp;→ API Tokens</a>,
+              choose <em>Create Token → Create Custom Token</em>, and give it
+              <span class="mono">Zone · DNS · Edit</span> on the zones you want updated.
+              Add <span class="mono">Account · Account Filter Lists · Edit</span> only if you plan to
+              use WAF lists.
+            </p>
+          </div>
+        </div>
+
+        <form method="post">
+          <div class="field">
+            <label for="token">API token</label>
+            <div class="help">Pasted once and stored encrypted. It's checked against Cloudflare before
+              anything is saved.</div>
+            <input id="token" name="token" type="password" autocomplete="off" spellcheck="false"
+                   placeholder="v1.0-…" required autofocus>
+          </div>
+          <button class="btn primary wide" type="submit">Check the token {{ icon('arrow') }}</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ---------------------------------------------------------------- -->
+    {% elif step == 'hostnames' %}
+    <div class="card">
+      <div class="card-head">
+        <h2>Choose hostnames</h2>
+        <span class="hint">{{ zones|length }} zone{{ 's' if zones|length != 1 }} available</span>
+      </div>
+      <div class="card-body">
+        <p class="lede">Pick the hostnames that should point at this network. Tick <em>Proxy</em> to send
+          their traffic through Cloudflare instead of straight to your address.</p>
+
+        <form method="post" style="margin-top:20px">
+          {% for zone in zones %}
+          <div class="zone-block">
+            <header>
+              <span class="name">{{ zone.name }}</span>
+              <span class="eyebrow">{{ zone.status }}</span>
+            </header>
+            {% set chosen = selected | map(attribute='name') | list %}
+            {% for r in records.get(zone.id, []) %}
+            {% set hid = 'h-' ~ zone.id ~ '-' ~ loop.index %}
+            <div class="pick">
+              <input type="checkbox" id="{{ hid }}" name="hostname" value="{{ r.name }}"
+                     {{ 'checked' if r.name in chosen }}>
+              <label class="name" for="{{ hid }}">{{ r.name }}</label>
+              <span class="types">
+                {% for t in r.types %}<span class="type-tag {{ 'aaaa' if t == 'AAAA' }}">{{ t }}</span>{% endfor %}
+              </span>
+              <label class="small dim" style="display:flex;gap:6px;align-items:center;cursor:pointer">
+                <input type="checkbox" name="proxied" value="{{ r.name }}" {{ 'checked' if r.proxied }}> Proxy
+              </label>
+            </div>
+            {% else %}
+            <div class="pick"><span class="name dim">No A or AAAA records yet — add one below.</span></div>
+            {% endfor %}
+          </div>
+          {% endfor %}
+
+          <div class="field" style="margin-top:22px">
+            <label for="extra_hostnames">Or type hostnames</label>
+            <div class="help">One per line. They don't have to exist yet — the updater will create the
+              records. A leading <span class="mono">*.</span> is allowed.</div>
+            <textarea id="extra_hostnames" name="extra_hostnames"
+                      placeholder="home.example.com&#10;vpn.example.com"></textarea>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Which addresses</span>
+            <div class="help">Choose IPv4 only if your network has no working IPv6.</div>
+            {{ families_control('families', true, true) }}
+          </div>
+
+          <button class="btn primary wide" type="submit">Continue {{ icon('arrow') }}</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ---------------------------------------------------------------- -->
+    {% elif step == 'schedule' %}
+    <div class="card">
+      <div class="card-head"><h2>How often to check</h2></div>
+      <div class="card-body">
+        <p class="lede">The defaults suit almost everyone. You can change any of this later.</p>
+        <form method="post" style="margin-top:20px">
+          <div class="field">
+            <label for="UPDATE_CRON">Check schedule</label>
+            <div class="help">Accepts <span class="mono">@every 5m</span>, a cron expression, or
+              <span class="mono">@once</span> to check a single time and stop.</div>
+            <input id="UPDATE_CRON" name="UPDATE_CRON" type="text"
+                   value="{{ config.UPDATE_CRON }}" placeholder="@every 5m" required>
+          </div>
+          <div class="field">
+            <label for="TTL">Record TTL</label>
+            <div class="help">Seconds. 1 means automatic, which is what you want unless you have a
+              reason otherwise.</div>
+            <input id="TTL" name="TTL" type="number" min="1" max="86400" value="{{ config.TTL }}">
+          </div>
+          <div class="field">
+            <label for="IP6_PROVIDER">IPv6 detection</label>
+            <div class="help">Set this to Off if your network has no IPv6 — it stops the updater
+              logging failures it can't do anything about.</div>
+            <select id="IP6_PROVIDER" name="IP6_PROVIDER">
+              <option value="cloudflare.trace" {{ 'selected' if config.IP6_PROVIDER == 'cloudflare.trace' }}>Ask Cloudflare (recommended)</option>
+              <option value="local" {{ 'selected' if config.IP6_PROVIDER == 'local' }}>Read from this machine</option>
+              <option value="none" {{ 'selected' if config.IP6_PROVIDER == 'none' }}>Off — no IPv6 here</option>
+            </select>
+          </div>
+          <button class="btn primary wide" type="submit">Review {{ icon('arrow') }}</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ---------------------------------------------------------------- -->
+    {% elif step == 'review' %}
+    <div class="card">
+      <div class="card-head"><h2>Ready to start</h2></div>
+      <div class="card-body">
+        <p class="lede">cfdyn will pull <span class="mono">{{ summary.image }}</span> from Docker Hub and
+          run it beside this console with the settings below. Nothing in that image is modified, so it
+          keeps receiving upstream fixes.</p>
+
+        <div class="table-wrap" style="margin-top:20px;border:1px solid var(--line);border-radius:6px">
+          <table>
+            <thead><tr><th>Hostname</th><th>Records</th><th class="right">Proxy</th></tr></thead>
+            <tbody>
+              {% for h in summary.hostnames %}
+              <tr>
+                <td class="host">{{ h.name }}</td>
+                <td>
+                  {% if h.use_ip4 %}<span class="type-tag">A</span>{% endif %}
+                  {% if h.use_ip6 %}<span class="type-tag aaaa">AAAA</span>{% endif %}
+                </td>
+                <td class="right small dim">{{ 'On' if h.proxied else 'Off' }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <details class="reveal">
+        <summary>Show the exact container configuration</summary>
+        <div class="inner">
+          <pre class="code">{% for k, v in summary.env | dictsort %}{{ k }}={{ v }}
+{% endfor %}</pre>
+          <p class="small dim" style="margin-top:10px">The API token is written to a file in a private
+            volume and passed as <span class="mono">CLOUDFLARE_API_TOKEN_FILE</span>, so it never
+            appears in the container's environment.</p>
+        </div>
+      </details>
+
+      <div class="card-foot">
+        <a class="btn" href="{{ url_for('main.setup', step='hostnames') }}">Back</a>
+        <span class="spacer"></span>
+        <form method="post">
+          <button class="btn primary" type="submit">{{ icon('download') }} Install and start</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <p class="small dim" style="text-align:center;margin-top:18px">
+      cfdyn runs <a href="{{ upstream_url }}" target="_blank" rel="noreferrer noopener">favonia/cloudflare-ddns</a> as published.
+    </p>
+  </div>
+</div>
+{% endblock %}

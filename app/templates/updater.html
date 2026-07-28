@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Updater · cfdyn{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">Updater</span>
+  <h1>The container doing the work</h1>
+  <p class="lede">cfdyn runs favonia's published image without changing a line of it. Updates come
+    from their registry, so their fixes reach you the moment you install one.</p>
+</div>
+
+{% if not status.docker %}
+<div class="banner error">
+  <div class="body">
+    <strong>Docker is out of reach</strong>
+    <p>{{ status.error }}</p>
+  </div>
+</div>
+{% endif %}
+
+{% if drift %}
+<div class="banner warn">
+  <div class="body">
+    <strong>Unapplied changes</strong>
+    <p>The running container's configuration no longer matches your settings.</p>
+  </div>
+  <form method="post" action="{{ url_for('main.updater_action', action='apply') }}">
+    <button class="btn primary sm" type="submit">{{ icon('check') }} Apply now</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-head">
+    <h2>Status</h2>
+    {% if status.running %}<span class="pill ok">Running</span>
+    {% elif status.exists %}<span class="pill warn">{{ status.state }}</span>
+    {% else %}<span class="pill idle">Not installed</span>{% endif %}
+  </div>
+
+  <dl class="facts" style="border-top:0">
+    <div><dt class="eyebrow">Image</dt><dd class="small">{{ image }}</dd></div>
+    <div><dt class="eyebrow">Digest</dt><dd class="small">{{ status.digest | shortid }}</dd></div>
+    <div><dt class="eyebrow">Restarts</dt><dd>{{ status.restart_count }}</dd></div>
+    <div><dt class="eyebrow">Checked upstream</dt><dd class="small">{{ last_update_check | timeago }}</dd></div>
+  </dl>
+
+  <div class="card-foot">
+    {% if status.exists %}
+      {% if status.running %}
+        <form method="post" action="{{ url_for('main.updater_action', action='restart') }}">
+          <button class="btn sm" type="submit">{{ icon('refresh') }} Restart</button>
+        </form>
+        <form method="post" action="{{ url_for('main.updater_action', action='stop') }}">
+          <button class="btn sm" type="submit" data-confirm="Stop the updater? Your DNS records stay as they are, but they'll go stale if this network's address changes.">{{ icon('stop') }} Stop</button>
+        </form>
+      {% else %}
+        <form method="post" action="{{ url_for('main.updater_action', action='start') }}">
+          <button class="btn primary sm" type="submit">{{ icon('play') }} Start</button>
+        </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('main.updater_action', action='apply') }}">
+        <button class="btn sm" type="submit">{{ icon('check') }} Apply configuration</button>
+      </form>
+      <span class="spacer"></span>
+      <form method="post" action="{{ url_for('main.updater_action', action='remove') }}">
+        <button class="btn sm danger" type="submit" data-confirm="Remove the updater container? Your settings and hostnames stay in cfdyn, and you can reinstall it at any time.">{{ icon('trash') }} Remove container</button>
+      </form>
+    {% else %}
+      <form method="post" action="{{ url_for('main.updater_action', action='apply') }}">
+        <button class="btn primary sm" type="submit">{{ icon('download') }} Install and start</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>Upstream updates</h2>
+    {% if update_available %}<span class="pill warn">Update available</span>
+    {% else %}<span class="pill ok">Current</span>{% endif %}
+  </div>
+  <div class="card-body">
+    <p class="lede">Checking pulls <span class="mono">{{ image }}</span> from Docker Hub. The running
+      container is untouched until you install — so a check is always safe.</p>
+    {% if auto_update_check %}
+      <p class="small dim" style="margin-top:12px">
+        cfdyn checks once a day on its own.
+        {% if auto_update_apply %}New images are installed automatically.
+        {% else %}You'll be told when one is waiting.{% endif %}
+        Change this under <a href="{{ url_for('main.account') }}">Token &amp; access</a>.
+      </p>
+    {% endif %}
+  </div>
+  <div class="card-foot">
+    <form method="post" action="{{ url_for('main.updater_action', action='check') }}">
+      <button class="btn sm" type="submit">{{ icon('refresh') }} Check for updates</button>
+    </form>
+    {% if update_available %}
+    <form method="post" action="{{ url_for('main.updater_action', action='update') }}">
+      <button class="btn primary sm" type="submit">{{ icon('download') }} Install update</button>
+    </form>
+    {% endif %}
+    <span class="spacer"></span>
+    <a class="btn ghost sm" href="{{ upstream_url }}/releases" target="_blank" rel="noreferrer noopener">Release notes</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>Updater log</h2>
+    <div class="actions">
+      <label class="small dim" style="display:flex;gap:7px;align-items:center;cursor:pointer">
+        <input type="checkbox" id="log-follow" checked> Follow
+      </label>
+      <button class="btn ghost sm" id="log-refresh" type="button">{{ icon('refresh') }} Refresh</button>
+    </div>
+  </div>
+  <div class="logview" id="logview" data-src="{{ url_for('main.api_logs') }}">{% if logs %}{{ logs }}{% else %}<span class="empty">Nothing logged yet. The updater writes here once it starts.</span>{% endif %}</div>
+</div>
+
+{% if events %}
+<div class="card">
+  <div class="card-head"><h2>Console activity</h2></div>
+  <div class="card-body">
+    <ul class="events">
+      {% for e in events %}
+      <li>
+        <span class="lvl {{ e.level }}"></span>
+        <time>{{ e.ts | timeago }}</time>
+        <span>{{ e.message }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

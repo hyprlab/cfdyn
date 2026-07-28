@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Settings · cfdyn{% endblock %}
+{% block bodyattrs %} class="settings-page"{% endblock %}
+
+{% macro field(o, value) %}
+<div class="field {{ 'adv' if o.advanced }} {{ 'inline' if o.type == 'bool' }}">
+  {% if o.type == 'bool' %}
+    <input type="checkbox" id="{{ o.key }}" name="{{ o.key }}" value="1" {{ 'checked' if value }}>
+    <div>
+      <label class="field-label" for="{{ o.key }}">{{ o.label }}</label>
+      <div class="help">{{ o.help }}</div>
+    </div>
+  {% else %}
+    <label for="{{ o.key }}">{{ o.label }}</label>
+    <div class="help">{{ o.help }}</div>
+    {% if o.type == 'choice' %}
+      {% set known = o.choices | map(attribute=0) | list %}
+      <select id="{{ o.key }}" name="{{ o.key }}" data-custom-for="{{ o.key }}__custom">
+        {% for val, label in o.choices %}
+          <option value="{{ val }}" {{ 'selected' if value == val }}>{{ label }}</option>
+        {% endfor %}
+        {% if o.allow_custom %}
+          <option value="__custom__" {{ 'selected' if value not in known }}>Something else…</option>
+        {% endif %}
+      </select>
+      {% if o.allow_custom %}
+        <input type="text" id="{{ o.key }}__custom" name="{{ o.key }}__custom"
+               class="custom-input" style="margin-top:8px{{ '' if value not in known else ';display:none' }}"
+               placeholder="url:https://api.ipify.org"
+               value="{{ value if value not in known else '' }}">
+      {% endif %}
+    {% elif o.type == 'multiline' %}
+      <textarea id="{{ o.key }}" name="{{ o.key }}" placeholder="{{ o.placeholder }}">{{ value }}</textarea>
+    {% elif o.type == 'int' %}
+      <input type="number" id="{{ o.key }}" name="{{ o.key }}" value="{{ value }}"
+             {% if o.minimum is not none %}min="{{ o.minimum }}"{% endif %}
+             {% if o.maximum is not none %}max="{{ o.maximum }}"{% endif %}>
+    {% else %}
+      <input type="text" id="{{ o.key }}" name="{{ o.key }}" value="{{ value }}"
+             placeholder="{{ o.placeholder }}" spellcheck="false">
+    {% endif %}
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <span class="eyebrow">Settings</span>
+  <h1>How the updater behaves</h1>
+  <p class="lede">Every option the updater understands. Anything left at its default is omitted from
+    the container, so what you see under <em>Generated configuration</em> is only what you changed.</p>
+</div>
+
+{% if drift %}
+<div class="banner warn">
+  <div class="body">
+    <strong>Unapplied changes</strong>
+    <p>Saved here, but the updater is still running the previous settings.</p>
+  </div>
+  <form method="post" action="{{ url_for('main.updater_action', action='apply') }}">
+    <button class="btn primary sm" type="submit">{{ icon('check') }} Apply now</button>
+  </form>
+</div>
+{% endif %}
+
+<label class="advanced-toggle" style="margin-bottom:22px">
+  <input type="checkbox" id="advanced-switch"> Show advanced options
+</label>
+
+<form method="post">
+  {% for key, title, blurb in groups %}
+    {% set group_options = options | selectattr('group', 'equalto', key) | list %}
+    <div class="group-head {{ 'adv' if group_options | rejectattr('advanced') | list | length == 0 }}">
+      <h2>{{ title }}</h2>
+      <p>{{ blurb }}</p>
+    </div>
+    <div class="card {{ 'adv' if group_options | rejectattr('advanced') | list | length == 0 }}">
+      <div class="card-body">
+        {% for o in group_options %}{{ field(o, config[o.key]) }}{% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+
+  <div class="sticky-save">
+    <button class="btn primary" type="submit">Save settings</button>
+    <span class="small dim">Saving stores the settings. Applying restarts the updater with them.</span>
+  </div>
+</form>
+
+{% if preview %}
+<div class="card" style="margin-top:26px">
+  <div class="card-head">
+    <h2>Generated configuration</h2>
+    <span class="hint">What cfdyn will create</span>
+  </div>
+  <details class="reveal" open>
+    <summary>Container definition</summary>
+    <div class="inner">
+      <pre class="code">{{ preview.compose }}</pre>
+      <p class="small dim" style="margin-top:10px">
+        This is the upstream image run as published — cfdyn only supplies the environment. If you ever
+        want to run it yourself, this snippet is a working <span class="mono">docker-compose.yml</span>
+        once you replace the token file with your own.
+      </p>
+    </div>
+  </details>
+</div>
+{% endif %}
+{% endblock %}

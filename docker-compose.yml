@@ -1,0 +1,38 @@
+# cfdyn — a graphical console for favonia/cloudflare-ddns
+#
+# Only ONE service is declared here. The cloudflare-ddns container itself is
+# created and managed by cfdyn at runtime, straight from the upstream published
+# image (favonia/cloudflare-ddns:1). That keeps upstream fully independent:
+# updates arrive by pulling their tag, not by anything vendored in this repo.
+#
+#   docker compose up -d   →   open http://localhost:8787
+
+services:
+  cfdyn:
+    build: .
+    image: cfdyn:local
+    container_name: cfdyn
+    restart: unless-stopped
+    ports:
+      - "${CFDYN_PORT:-8787}:8787"
+    environment:
+      # Image the console manages. Tag "1" tracks upstream's stable v1.x line.
+      CFDYN_DDNS_IMAGE: "${CFDYN_DDNS_IMAGE:-favonia/cloudflare-ddns}"
+      CFDYN_DDNS_TAG: "${CFDYN_DDNS_TAG:-1}"
+      CFDYN_DDNS_CONTAINER_NAME: "${CFDYN_DDNS_CONTAINER_NAME:-cloudflare-ddns}"
+      # UID:GID the managed ddns container drops to. Must be able to read /secrets.
+      CFDYN_DDNS_USER: "${CFDYN_DDNS_USER:-1000:1000}"
+      TZ: "${TZ:-UTC}"
+    volumes:
+      # Root-equivalent access — see the security note in README.md.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - cfdyn-data:/data
+      # Shared with the managed ddns container so the API token can be passed as
+      # a file (CLOUDFLARE_API_TOKEN_FILE) instead of an inspectable env var.
+      - cfdyn-secrets:/secrets
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  cfdyn-data:
+  cfdyn-secrets:

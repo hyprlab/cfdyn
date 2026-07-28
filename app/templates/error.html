@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · cfdyn{% endblock %}
+{% block shell %}
+<div class="centre">
+  <div class="panel">
+    <div class="mark">cfdyn</div>
+    <div class="card">
+      <div class="card-body" style="text-align:center">
+        <div class="eyebrow">Error {{ code }}</div>
+        <h1 style="margin:8px 0 10px">{{ code }}</h1>
+        <p class="lede" style="margin:0 auto 20px">{{ message }}</p>
+        <a class="btn primary" href="{{ url_for('main.dashboard') }}">Back to the overview</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
