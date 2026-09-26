@@ -73,10 +73,10 @@ def _validate_cron(value: str) -> None:
 
 
 PROVIDER_CHOICES = (
-    ("cloudflare.trace", "Cloudflare trace — ask Cloudflare what it sees (recommended)"),
-    ("cloudflare.doh", "Cloudflare DNS-over-HTTPS — same answer, DoH transport"),
-    ("local", "Local interface — read the address off this machine"),
-    ("none", "Off — don't manage this address family"),
+    ("cloudflare.trace", "Cloudflare trace: ask Cloudflare what it sees (recommended)"),
+    ("cloudflare.doh", "Cloudflare DNS-over-HTTPS: the same answer, over DoH"),
+    ("local", "Local interface: read the address off this machine"),
+    ("none", "Off: don't manage this address family"),
 )
 
 PROVIDER_HELP = (

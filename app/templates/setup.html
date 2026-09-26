@@ -113,14 +113,14 @@
               </label>
             </div>
             {% else %}
-            <div class="pick"><span class="name dim">No A or AAAA records yet — add one below.</span></div>
+            <div class="pick"><span class="name dim">No A or AAAA records yet. Add one below.</span></div>
             {% endfor %}
           </div>
           {% endfor %}
 
           <div class="field" style="margin-top:22px">
             <label for="extra_hostnames">Or type hostnames</label>
-            <div class="help">One per line. They don't have to exist yet — the updater will create the
+            <div class="help">One per line. They don't have to exist yet; the updater creates the
               records. A leading <span class="mono">*.</span> is allowed.</div>
             <textarea id="extra_hostnames" name="extra_hostnames"
                       placeholder="home.example.com&#10;vpn.example.com"></textarea>
@@ -159,12 +159,12 @@
           </div>
           <div class="field">
             <label for="IP6_PROVIDER">IPv6 detection</label>
-            <div class="help">Set this to Off if your network has no IPv6 — it stops the updater
-              logging failures it can't do anything about.</div>
+            <div class="help">Set this to Off if your network has no IPv6, or the updater logs
+              a failure on every run.</div>
             <select id="IP6_PROVIDER" name="IP6_PROVIDER">
               <option value="cloudflare.trace" {{ 'selected' if config.IP6_PROVIDER == 'cloudflare.trace' }}>Ask Cloudflare (recommended)</option>
               <option value="local" {{ 'selected' if config.IP6_PROVIDER == 'local' }}>Read from this machine</option>
-              <option value="none" {{ 'selected' if config.IP6_PROVIDER == 'none' }}>Off — no IPv6 here</option>
+              <option value="none" {{ 'selected' if config.IP6_PROVIDER == 'none' }}>Off (no IPv6 here)</option>
             </select>
           </div>
           <button class="btn primary wide" type="submit">Review {{ icon('arrow') }}</button>

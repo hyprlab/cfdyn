@@ -67,7 +67,7 @@
          aria-label="Sync history for the last {{ samples|length }} checks.">
       {% for s in samples %}
         <span class="tick {{ s.state }}{{ ' now' if loop.last }}"
-              title="{{ s.ts | clock }} — {{ s.state }}{{ ' · ' ~ s.ip4 if s.ip4 }}"></span>
+              title="{{ s.ts | clock }} · {{ s.state }}{{ ' · ' ~ s.ip4 if s.ip4 }}"></span>
       {% else %}
         {% for _ in range(60) %}<span class="tick idle"></span>{% endfor %}
       {% endfor %}

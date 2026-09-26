@@ -427,8 +427,8 @@ def hostnames():
 
     live, by_zone, skipped = _scan_zones(token, zones) if token else ({}, {}, [])
 
-    # Anything in Cloudflare that cfdyn isn't managing yet — the answer to
-    # "I added a record and it isn't here".
+    # Anything in Cloudflare that cfdyn isn't managing yet, so a record added in
+    # the Cloudflare dashboard shows up here.
     managed_names = {d["name"] for d in domains}
     available: list[dict] = []
     for zone in zones:

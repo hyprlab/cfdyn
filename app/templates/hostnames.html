@@ -38,7 +38,7 @@
 <div class="banner info">
   <div class="body">
     <strong>{{ skipped_zones|length }} zone{{ 's' if skipped_zones|length != 1 }} not read automatically</strong>
-    <p>{{ skipped_zones | join(', ') }} — use <em>Check for new records</em> to include {{ 'them' if skipped_zones|length != 1 else 'it' }}.</p>
+    <p>{{ skipped_zones | join(', ') }}. Use <em>Check for new records</em> to include {{ 'them' if skipped_zones|length != 1 else 'it' }}.</p>
   </div>
 </div>
 {% endif %}
@@ -53,7 +53,7 @@
       <div class="grid-2">
         <div class="field">
           <label for="name">Hostname</label>
-          <div class="help">It doesn't need to exist yet — the updater will create the record.</div>
+          <div class="help">It doesn't need to exist yet; the updater creates the record.</div>
           <input id="name" name="name" type="text" list="zone-list" spellcheck="false"
                  placeholder="home.example.com" required>
           <datalist id="zone-list">
@@ -71,7 +71,7 @@
         <div>
           <span class="field-label">Send traffic through Cloudflare</span>
           <div class="help">Hides your address behind Cloudflare's. Only affects records the updater
-            creates — it never changes the proxy setting on a record that already exists.</div>
+            creates; it never changes the proxy setting on a record that already exists.</div>
         </div>
       </div>
       <button class="btn primary" type="submit">{{ icon('plus') }} Add hostname</button>

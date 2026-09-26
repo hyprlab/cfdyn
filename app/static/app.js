@@ -1,4 +1,4 @@
-/* cfdyn — small behaviours only. Every page works without this file. */
+/* cfdyn: small behaviors only. Every page works without this file. */
 (function () {
   "use strict";
 
@@ -91,7 +91,7 @@
   var logview = document.getElementById("logview");
   if (logview) {
     var follow = document.getElementById("log-follow");
-    // Deliberately narrow. Colouring most lines green would leave nothing standing
+    // Deliberately narrow. Coloring most lines green would leave nothing standing
     // out, so only record writes count as success and everything else stays plain.
     var LEVEL = [
       [/\b(error|failed|failure|fatal|refused|denied|invalid)\b/i, "l-err"],

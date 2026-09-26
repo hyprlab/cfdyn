@@ -1,6 +1,6 @@
 """A thin read-only Cloudflare client.
 
-cfdyn never writes DNS records — that is the updater's job. This client exists
+cfdyn never writes DNS records; that is the updater's job. This client exists
 so the console can check a token before anyone commits to it, offer a real list
 of zones instead of a blank text box, and show what a record currently holds.
 """
@@ -190,8 +190,8 @@ class ZoneCache:
 class RecordCache:
     """Per-zone A/AAAA records.
 
-    Records change more often than zones — that's the whole point of this tool —
-    so this exists to keep page loads cheap, not to hide changes. Anything the
+    Records change more often than zones (tracking them is the point of this
+    tool), so this exists to keep page loads cheap, not to hide changes. Anything the
     user can do to ask for fresh data forces a refetch.
     """
 

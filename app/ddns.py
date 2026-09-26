@@ -161,7 +161,7 @@ def write_token_file(token: str) -> str:
         os.chown(path, uid, gid)
         os.chmod(path, 0o400)
     except PermissionError:
-        # Not running as root — fall back to world-readable inside a private volume.
+        # Not running as root: fall back to world-readable inside a private volume.
         os.chmod(path, 0o444)
     return path
 
@@ -275,7 +275,7 @@ def pull_image() -> dict[str, Any]:
 def check_for_update() -> dict[str, Any]:
     """Pull the tag and report whether the running container is behind it.
 
-    Pulling is the check — it costs a download but never disturbs the running
+    Pulling is the check: it costs a download but never disturbs the running
     container, which keeps using the image it started from until you apply.
     """
     container = find_container()

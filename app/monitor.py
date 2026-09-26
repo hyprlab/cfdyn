@@ -17,7 +17,7 @@ SAMPLE_INTERVAL = 60.0
 RECORD_CHECK_INTERVAL = 300.0
 UPDATE_CHECK_INTERVAL = 24 * 3600.0
 
-# Sample states, worst to best. The dashboard colours ticks from these.
+# Sample states, worst to best. The dashboard colors ticks from these.
 STOPPED = "stopped"
 IDLE = "idle"          # nothing configured yet
 ERROR = "error"        # updater exited or Docker is unreachable
