@@ -5,6 +5,8 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+## [1.0.1] - 2026-09-26
+
 - The setup wizard's tagline now reads "First-run setup wizard".
 
 ## [1.0.0] - 2026-07-28
