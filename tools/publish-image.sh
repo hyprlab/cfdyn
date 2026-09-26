@@ -39,4 +39,4 @@ docker buildx build --platform "$PLATFORMS" \
     --label "org.opencontainers.image.revision=$(git rev-parse "$TAG^{commit}")" \
     "${tags[@]}" --push "$src"
 
-echo "Pushed: ${tags[*]//-t /}"
+echo "Pushed: $(printf '%s ' "${tags[@]}" | sed 's/-t //g')"
