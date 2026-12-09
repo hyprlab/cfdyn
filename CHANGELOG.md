@@ -5,6 +5,8 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+- The console has a new app icon, shown beside the name and as the browser tab and home screen icon.
+
 ## [1.0.1] - 2026-09-26
 
 - The setup wizard's tagline now reads "First-run setup wizard".

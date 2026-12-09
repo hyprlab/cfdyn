@@ -172,7 +172,7 @@ h3 { font-size: 14px; letter-spacing: -0.012em; }
 }
 .brand .wordmark .logo { flex: 0 0 auto; }
 /* Align the subtitle under the wordmark text, past the cloud. */
-.brand .sub { font-size: 11.5px; color: var(--faint); margin-top: 3px; padding-left: 28px; }
+.brand .sub { font-size: 11.5px; color: var(--faint); margin-top: 3px; padding-left: 32px; }
 
 .nav { padding: 14px 12px; flex: 1; overflow-y: auto; }
 .nav a {
