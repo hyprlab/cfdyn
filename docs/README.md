@@ -5,6 +5,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 
 | File | What is in it |
 | --- | --- |
+| [FEATURES.md](FEATURES.md) | The full feature list |
 | [DOCUMENTATION.md](DOCUMENTATION.md) | Setup, the API token, using the console, configuration, updates, troubleshooting, FAQ |
 | [SECURITY.md](SECURITY.md) | What the Docker socket and the token mean for your host, and how to report a problem |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development setup, commits, prose style, code, credit, issue replies |
@@ -15,7 +16,7 @@ this directory is listed below; `tools/check-docs.py` fails if one is not.
 
 | What you have | Where it goes |
 | --- | --- |
-| A feature worth listing | The README's feature list, only if it displaces a bullet already there |
+| A feature | [FEATURES.md](FEATURES.md), and the README's feature list only if it displaces a bullet already there |
 | How to set something up, use it or fix it | [DOCUMENTATION.md](DOCUMENTATION.md) |
 | Anything about the trust cfdyn needs or keeps | [SECURITY.md](SECURITY.md) |
 | A convention for anyone editing the repository | [CONTRIBUTING.md](CONTRIBUTING.md) |

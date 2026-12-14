@@ -1,7 +1,7 @@
 # Documentation
 
 Setting up, using and configuring cfdyn. Installing is in the
-[README](../README.md#quick-start).
+[README](../README.md#installing).
 
 ## First-run setup
 
@@ -71,7 +71,9 @@ configuration, an *Unapplied changes* banner says so.
 
 ## Configuration
 
-These go in a `.env` file next to `docker-compose.yml`. All are optional.
+The compose file is [docker-compose.yml](../docker-compose.yml). Any
+`${VAR:-default}` in it can be overridden in a `.env` file next to it; the
+variables are below. All are optional, and most installs need no `.env`.
 
 | Variable | Default | What it does |
 | --- | --- | --- |
@@ -114,9 +116,11 @@ the running container alone; *Install update* recreates it on the new image.
 Under **Token & access** you can turn on a daily check, and optionally
 automatic installs.
 
-**cfdyn.** `docker compose pull && docker compose up -d`. A MAJOR version
-(`2.0.0`) means an existing install needs something done by hand; the
-changelog says what.
+**cfdyn.** `docker compose pull && docker compose up -d`. Settings, the token
+and hostnames live in the `cfdyn-data` volume and survive updates. Updating
+cfdyn does not touch the running updater, which keeps updating DNS while the
+console is down. A MAJOR version (`2.0.0`) means an existing install needs
+something done by hand; the changelog says what.
 
 ## Backups
 
@@ -178,3 +182,9 @@ Nothing. The record stays as it is; cfdyn stops updating it.
 Settings. With `@once`, a clean exit is reported as success, not a crash.
 
 **Where is my data?** In the `cfdyn-data` volume. See [Backups](#backups).
+
+**Is cfdyn part of cloudflare-ddns?** No. cfdyn is an independent companion
+to [favonia/cloudflare-ddns](https://github.com/favonia/cloudflare-ddns) and
+is not affiliated with or endorsed by it. The upstream image is used as
+published, under its own license, and does all of the DNS updating. cfdyn
+1.0.0 was verified against upstream v1.16.2.

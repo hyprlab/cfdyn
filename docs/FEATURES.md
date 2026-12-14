@@ -1,0 +1,42 @@
+# Features
+
+Everything cfdyn does. The [README](../README.md) has the short version, and
+[DOCUMENTATION.md](DOCUMENTATION.md) covers setting it up and using it.
+
+## Setup wizard
+
+- Five steps: password, API token, hostnames, schedule, review.
+- The token is checked against Cloudflare before it is saved.
+- Hostnames are picked from the records in your zones, or typed in.
+
+## Overview
+
+- The public address your network presents.
+- Whether the updater is running.
+- A per-minute history of whether your DNS records match that address.
+
+## Hostnames
+
+- Per-hostname IPv4 and IPv6 and proxy settings.
+- The live value of each record.
+- Records in your zones that cfdyn does not manage yet.
+
+## Settings
+
+- Every option the updater supports, with defaults left out of the generated
+  configuration.
+
+## Container and logs
+
+- Start, stop, restart or recreate the updater, and follow its log.
+
+## Token and access
+
+- Replace the Cloudflare token, change the console password and switch the
+  updater between host and bridge networking.
+
+## Upstream updates
+
+- The updater is favonia's published image, run unmodified.
+- Check for and install a new version from the console, or let cfdyn do it
+  daily.

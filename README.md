@@ -1,31 +1,56 @@
-# cfdyn
+<p align="center">
+  <img src="app/static/logo.png" width="120" alt="cfdyn logo">
+</p>
 
-A web console for [favonia/cloudflare-ddns](https://github.com/favonia/cloudflare-ddns).
+<h1 align="center">cfdyn</h1>
 
-[![Docker Hub](https://img.shields.io/docker/v/hyprlab/cfdyn?label=docker%20hub&sort=semver)](https://hub.docker.com/r/hyprlab/cfdyn)
-[![License: AGPL v3](https://img.shields.io/badge/license-AGPL%20v3-blue.svg)](LICENSE)
+<p align="center">
+  A web console for favonia/cloudflare-ddns.
+</p>
 
-`cloudflare-ddns` keeps Cloudflare DNS records pointed at your network's
-public address, and is configured entirely through environment variables.
-cfdyn configures it from a browser: you pick hostnames from your Cloudflare
-zones, set the schedule, and cfdyn installs and runs the updater as a sibling
-container.
+<p align="center">
+  <a href="docs/FEATURES.md">Features</a> ·
+  <a href="docs/DOCUMENTATION.md">Documentation</a> ·
+  <a href="https://github.com/hyprlab/cfdyn/releases">Releases</a> ·
+  <a href="https://hub.docker.com/r/hyprlab/cfdyn">Docker Hub</a>
+  <br>
+  <img alt="License: AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-blue">
+</p>
 
-- **Setup wizard:** password, API token, hostnames, schedule, review. The token
-  is checked against Cloudflare before it is saved, and hostnames are picked
-  from the records in your zones.
-- **Overview:** the public address your network presents, whether the updater
-  is running, and a per-minute history of whether your DNS records match that
-  address.
-- **Hostnames:** per-hostname IPv4 and IPv6 and proxy settings, the live value
-  of each record, and records in your zones that cfdyn does not manage yet.
-- **Settings:** every option the updater supports, with defaults left out of
+---
+
+[favonia/cloudflare-ddns](https://github.com/favonia/cloudflare-ddns) keeps
+Cloudflare DNS records pointed at your network's public address, and is
+configured entirely through environment variables. cfdyn configures it from a
+browser: you pick hostnames from your Cloudflare zones, set the schedule, and
+cfdyn installs and runs the updater as a sibling container. It is an
+independent companion, not affiliated with or endorsed by the upstream
+project.
+
+## Features
+
+- A setup wizard in five steps: password, API token, hostnames, schedule and
+  review.
+- The token is checked against Cloudflare before it is saved, and hostnames
+  are picked from the records in your zones.
+- The overview shows the public address your network presents and whether
+  the updater is running.
+- A per-minute history shows whether your DNS records match that address.
+- Each hostname has its own IPv4, IPv6 and proxy settings, shown beside the
+  live value of its record.
+- Records in your zones that cfdyn does not manage yet are listed, ready to
+  take over.
+- Settings has every option the updater supports, with defaults left out of
   the generated configuration.
-- **Upstream updates:** the updater is favonia's published image, run
-  unmodified. Check for and install a new version from the console, or let
-  cfdyn do it daily.
+- Start, stop, restart or recreate the updater and follow its log from the
+  console.
+- The updater is favonia's published image, run unmodified.
+- Check for and install a new upstream version from the console, or let cfdyn
+  do it daily.
 
-## Quick start
+**[All features →](docs/FEATURES.md)**
+
+## Installing
 
 You need a Linux host with Docker and the compose plugin, and a Cloudflare
 account with at least one zone.
@@ -44,103 +69,59 @@ cfdyn mounts the Docker socket, which is root-equivalent on the host. Read
 [SECURITY.md](docs/SECURITY.md) before exposing the console beyond your own
 network.
 
-## docker-compose.yml
-
-```yaml
-# cfdyn: a web console for favonia/cloudflare-ddns
-# https://github.com/hyprlab/cfdyn
-#
-# Only one service is declared here. cfdyn creates and manages the
-# cloudflare-ddns container itself at runtime, from the upstream published
-# image (favonia/cloudflare-ddns:1), so upstream fixes arrive by pulling their
-# tag, not through this project.
-#
-# Start with "docker compose up -d", then open http://localhost:8787
-#
-# Developers: docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
-
-services:
-  cfdyn:
-    image: hyprlab/cfdyn:${CFDYN_IMAGE_TAG:-1}
-    container_name: cfdyn
-    restart: unless-stopped
-    ports:
-      - "${CFDYN_PORT:-8787}:8787"
-    environment:
-      # Image the console manages. Tag "1" tracks upstream's stable v1.x line.
-      CFDYN_DDNS_IMAGE: "${CFDYN_DDNS_IMAGE:-favonia/cloudflare-ddns}"
-      CFDYN_DDNS_TAG: "${CFDYN_DDNS_TAG:-1}"
-      CFDYN_DDNS_CONTAINER_NAME: "${CFDYN_DDNS_CONTAINER_NAME:-cloudflare-ddns}"
-      # UID:GID the managed ddns container drops to. Must be able to read /secrets.
-      CFDYN_DDNS_USER: "${CFDYN_DDNS_USER:-1000:1000}"
-      TZ: "${TZ:-UTC}"
-    volumes:
-      # Root-equivalent access: see docs/SECURITY.md.
-      - /var/run/docker.sock:/var/run/docker.sock
-      - cfdyn-data:/data
-      # Shared with the managed ddns container so the API token can be passed as
-      # a file (CLOUDFLARE_API_TOKEN_FILE) instead of an inspectable env var.
-      - cfdyn-secrets:/secrets
-    security_opt:
-      - no-new-privileges:true
-
-volumes:
-  cfdyn-data:
-  cfdyn-secrets:
-```
-
-Any `${VAR:-default}` can be overridden in a `.env` file next to the compose
-file; the [configuration reference](docs/DOCUMENTATION.md#configuration) lists
-them. Most installs need no `.env`.
-
-## Updating
-
-```sh
-docker compose pull && docker compose up -d
-```
-
-Settings, the token and hostnames live in the `cfdyn-data` volume and survive
-updates. Updating cfdyn does not touch the running updater, which keeps
-updating DNS while the console is down.
+Updating, the beta channel and the `.env` options are in
+[docs/DOCUMENTATION.md](docs/DOCUMENTATION.md#how-updates-work).
 
 ## Documentation
 
-| Where | What |
+| | |
 | --- | --- |
-| [Documentation](docs/DOCUMENTATION.md) | Setup, the API token, using the console, configuration, troubleshooting, FAQ |
+| [Features](docs/FEATURES.md) | The full feature list |
+| [Documentation](docs/DOCUMENTATION.md) | Setup, the API token, using the console, configuration, updates, troubleshooting, FAQ |
 | [Security](docs/SECURITY.md) | What the Docker socket and the token mean for your host, and how to report a problem |
-| [Contributing](docs/CONTRIBUTING.md) | Development setup, commits, prose style, credit |
-| [Releasing](docs/RELEASING.md) | Versions, channels and the release procedure |
-| [Changelog](CHANGELOG.md) | What changed in each release |
+| [Contributing](docs/CONTRIBUTING.md) · [Credits](docs/CREDITS.md) | Development setup and conventions, and who and what cfdyn builds on |
+| [Releasing](docs/RELEASING.md) · [Changelog](CHANGELOG.md) | Versions, channels and the release procedure, and what changed in each release |
 
-## Relationship to the upstream project
+## Privacy
 
-cfdyn is an independent companion to
-[favonia/cloudflare-ddns](https://github.com/favonia/cloudflare-ddns) and is
-not affiliated with or endorsed by it. The upstream image is used as
-published, under its own license, and does all of the DNS updating. cfdyn
-1.0.0 was verified against upstream v1.16.2.
+cfdyn's own requests go only to Cloudflare: its API, read only, to check the
+token and list your zones and records, and its trace endpoint, to see your
+public address. It sends no telemetry. The token is encrypted in the
+`cfdyn-data` volume and given to the updater as a file, not an environment
+variable; your token and DNS records go nowhere else.
 
 ## AI notice
 
 cfdyn is built by a human maintainer who uses generative AI as a development
-tool. Most of the code was written by Anthropic's Claude, through Claude Code,
-following the maintainer's direction; the maintainer decides what gets built,
-reviews the results, tests every release and signs off on everything that
-ships. Commits are made under the maintainer's name; the tool is declared here
-once, for the whole repository, instead of in a trailer on every commit.
+tool. The maintainer decides what gets built, reviews the results, tests every
+release and signs off on everything that ships. The app itself contains no AI
+and makes no requests to AI services.
 
-The app itself contains no AI. It has no AI features and makes no requests to
-AI services: it drives the upstream updater, and your token and DNS records go
-nowhere else.
+Bug reports and pull requests are welcome whether or not AI tools were
+involved, and everything merged is reviewed by a person.
+
+## Contributing
+
+cfdyn is maintained by Hyprlab with the help of the open source community. Bug
+reports, feature requests, design feedback and code are all welcome, and a
+clear bug report is often as useful as a patch.
+**[How to contribute →](docs/CONTRIBUTING.md)**
+
+## Contact & support
+
+- Issues: [github.com/hyprlab/cfdyn/issues](https://github.com/hyprlab/cfdyn/issues)
+- Email: [hyprlab@proton.me](mailto:hyprlab@proton.me)
+- Security issues: see [SECURITY.md](docs/SECURITY.md)
+- [Buy me a coffee](https://buymeacoffee.com/hyprlab)
 
 ## License
 
 cfdyn is free software, licensed under the
-[GNU Affero General Public License v3.0](LICENSE). If you run a modified
-version as a network service, the AGPL requires you to offer its source to its
-users; the sidebar footer's source link does that for cfdyn.
+[GNU Affero General Public License v3.0](LICENSE); the sidebar footer links to
+the source of the running version, as the AGPL asks of a network service. The
+upstream updater is a separate work under the Apache License 2.0, run as
+published and not linked or modified, so this license does not cover it; it
+and the other third-party work are listed in
+[docs/CREDITS.md](docs/CREDITS.md#third-party-work).
 
-The upstream updater is a separate work under the Apache License 2.0. It runs
-beside cfdyn as published and is not linked or modified, so this license does
-not cover it.
+© 2026 Hyprlab
