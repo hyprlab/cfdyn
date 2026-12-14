@@ -39,6 +39,17 @@ def _save_draft(**values) -> None:
     session.modified = True
 
 
+def _local_path(target: str | None) -> str | None:
+    """``target`` if it is a path on this site, else None. Browsers read
+    ``//host`` and a leading slash plus backslash as another site, and they
+    drop tabs and newlines first, so whitespace is refused too."""
+    if not target or not target.startswith("/") or target[1:2] in ("/", "\\"):
+        return None
+    if any(ch.isspace() or ord(ch) < 32 for ch in target):
+        return None
+    return target
+
+
 def _zones_or_flash(token: str) -> list[dict]:
     try:
         return cloudflare.zone_cache.get(token)
@@ -94,8 +105,7 @@ def login():
             flash(f"Too many attempts. Try again in {remaining // 60 + 1} minutes.", "error")
         elif auth.verify(request.form.get("password", "")):
             auth.login()
-            target = request.args.get("next") or url_for("main.dashboard")
-            return redirect(target if target.startswith("/") else url_for("main.dashboard"))
+            return redirect(_local_path(request.args.get("next")) or url_for("main.dashboard"))
         else:
             flash("That password doesn't match.", "error")
     return render_template("login.html")
