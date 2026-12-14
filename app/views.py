@@ -123,6 +123,15 @@ def setup():
     # Don't let anyone skip ahead past the password on a fresh install.
     if not auth.is_configured() and step != "password":
         step = "password"
+    # Once a password exists, an abandoned wizard must not let a visitor set a
+    # new one: continuing needs a signed-in session, and changing the password
+    # goes through Account, which asks for the current one.
+    if auth.is_configured():
+        if not auth.is_authenticated():
+            flash("Sign in to continue.", "info")
+            return redirect(url_for("main.login"))
+        if step == "password":
+            return redirect(url_for("main.setup", step="token"))
 
     draft = _draft()
 

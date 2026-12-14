@@ -5,6 +5,8 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+- Once a console password is set, the setup wizard can no longer replace it, even if setup was left unfinished. Signing in continues the wizard; the password is changed under Account.
+
 ## [1.1.0] - 2026-12-09
 
 - The console has a new app icon, shown beside the name and as the browser tab and home screen icon.
