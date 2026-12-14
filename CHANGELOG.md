@@ -5,6 +5,8 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+## [1.1.1] - 2026-12-14
+
 - Once a console password is set, the setup wizard can no longer replace it, even if setup was left unfinished. Signing in continues the wizard; the password is changed under Account.
 - After signing in, the console only returns to a page on itself, never to another site named in the link.
 - The sign-in lockout counts attempts per connecting address and no longer trusts the X-Forwarded-For header, which any client could change on each try.
