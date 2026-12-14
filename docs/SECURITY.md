@@ -4,10 +4,11 @@ What running cfdyn means for your host, and how to report a problem.
 
 ## Reporting a problem
 
-Don't put the details of a vulnerability in a public issue. Open an issue
-saying you have a security problem to report, and the maintainer will arrange
-a private channel. Then say what you found, how to reproduce it, and which
-version you ran.
+Report security problems privately, through GitHub's
+[private vulnerability reporting](https://github.com/hyprlab/cfdyn/security/advisories/new)
+(Security, then "Report a vulnerability"), or by email to
+hyprlab@proton.me. Please don't open a public issue. Say what you found, how
+to reproduce it, and which version you ran.
 
 ## The Docker socket
 
