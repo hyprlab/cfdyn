@@ -34,7 +34,10 @@ def set_password(password: str) -> None:
 
 
 def _client_key() -> str:
-    return request.headers.get("X-Forwarded-For", request.remote_addr or "unknown").split(",")[0]
+    # The socket address, not X-Forwarded-For: the console has no trusted proxy
+    # configured, so any client could send a fresh header per guess and never
+    # reach the lockout.
+    return request.remote_addr or "unknown"
 
 
 def lockout_remaining() -> int:
