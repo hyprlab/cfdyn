@@ -155,7 +155,7 @@ first time this comes up.
 `tools/publish-image.sh` builds from the tag with `git archive`, not from the
 working tree, so the image is exactly what was released. A stable moves
 `:X.Y.Z`, `:X.Y`, `:X` and `:latest`; the compose file follows `:1` by
-default. It pushes `linux/amd64` only; set
-`PLATFORMS=linux/amd64,linux/arm64` once the host's buildx has an arm64
-builder. Users pick a channel with `CFDYN_IMAGE_TAG` in their `.env`: `1`
-(default), `beta`, or a version to pin.
+default. It pushes `linux/amd64` only, built on this machine; arm64 is never
+built or emulated here, only on GitHub's ARM runners (a workflow like Tiles'
+`arm-image.yml`). Users pick a channel with `CFDYN_IMAGE_TAG` in their `.env`:
+`1` (default), `beta`, or a version to pin.
