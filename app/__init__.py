@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import os
 import secrets
 
@@ -65,8 +66,13 @@ def create_app() -> Flask:
     store.init()
 
     app = Flask(__name__)
+    secret = _session_secret()
     app.config.update(
-        SECRET_KEY=_session_secret(),
+        SECRET_KEY=secret,
+        # Named after the secret key, so each install has its own. Browsers share
+        # cookies between the ports of one host: under Flask's default name, any
+        # other app at the same address signed this one out when it set its own.
+        SESSION_COOKIE_NAME=f"cfdyn_session_{hashlib.blake2b(secret.encode(), digest_size=4).hexdigest()}",
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         # Left off by default: most installs are reached over plain HTTP on a LAN,

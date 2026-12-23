@@ -5,6 +5,8 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+- cfdyn and another app at the same address on a different port no longer sign each other out. You sign in once more after this update.
+
 ## [1.1.2] - 2026-12-23
 
 - During setup, only the first console password is kept. A request sent to a new console while its owner was finishing the password step could replace that password or stay signed in beside the owner.

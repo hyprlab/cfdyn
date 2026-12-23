@@ -89,7 +89,7 @@ Set these on the cfdyn service itself if you need them:
 
 | Variable | Default | What it does |
 | --- | --- | --- |
-| `CFDYN_SESSION_SECRET` | generated | Signs sessions; generated and kept in the volume if unset |
+| `CFDYN_SESSION_SECRET` | generated | Signs sessions; generated and kept in the volume if unset. The sign-in cookie is named after it so that other apps at the same address don't sign this one out |
 | `CFDYN_SECRET_KEY` | generated | Fernet key for the token at rest; generated at `/data/secret.key` (mode 0600) if unset |
 | `CFDYN_HTTPS` | `false` | Set to `true` behind an HTTPS reverse proxy, so the session cookie is marked Secure |
 
