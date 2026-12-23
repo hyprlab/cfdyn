@@ -5,6 +5,8 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+## [1.1.3] - 2026-12-23
+
 - cfdyn and another app at the same address on a different port no longer sign each other out. You sign in once more after this update.
 
 ## [1.1.2] - 2026-12-23
