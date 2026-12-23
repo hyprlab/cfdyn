@@ -212,10 +212,13 @@ def _handle_setup_post(step: str, draft: dict):
             flash("The two passwords don't match.", "error")
             return redirect(url_for("main.setup", step="password"))
         try:
-            auth.set_password(password)
+            first = auth.set_first_password(password)
         except ValueError as exc:
             flash(str(exc), "error")
             return redirect(url_for("main.setup", step="password"))
+        if not first:
+            flash("Sign in to continue.", "info")
+            return redirect(url_for("main.login"))
         auth.login()
         return redirect(url_for("main.setup", step="token"))
 

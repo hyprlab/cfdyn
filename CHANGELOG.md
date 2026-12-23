@@ -5,6 +5,8 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+- During setup, only the first console password is kept. A request sent to a new console while its owner was finishing the password step could replace that password or stay signed in beside the owner.
+
 ## [1.1.1] - 2026-12-14
 
 - Once a console password is set, the setup wizard can no longer replace it, even if setup was left unfinished. Signing in continues the wizard; the password is changed under Account.

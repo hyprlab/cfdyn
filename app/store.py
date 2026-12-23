@@ -153,6 +153,18 @@ def set_setting(key: str, value: Any) -> None:
     _kv_set("settings", key, value)
 
 
+def add_setting(key: str, value: Any) -> bool:
+    """Save a setting only if it was never saved; False leaves the first one."""
+    conn = connect()
+    with _write_lock:
+        added = conn.execute(
+            "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING",
+            (key, json.dumps(value)),
+        ).rowcount
+        conn.commit()
+    return added == 1
+
+
 def get_config() -> dict[str, Any]:
     """Every upstream option, defaults filled in for anything never set."""
     config = schema.defaults()

@@ -26,10 +26,24 @@ def is_configured() -> bool:
     return bool(store.get_setting("password_hash", ""))
 
 
-def set_password(password: str) -> None:
+def _hash(password: str) -> str:
     if len(password) < MIN_PASSWORD_LENGTH:
         raise ValueError(f"Use at least {MIN_PASSWORD_LENGTH} characters.")
-    store.set_setting("password_hash", generate_password_hash(password))
+    return generate_password_hash(password)
+
+
+def set_first_password(password: str) -> bool:
+    """The setup wizard's password. False when there is one already: another
+    request may have set it after this one was let in, since a client can
+    delay the rest of its request for as long as it likes."""
+    if not store.add_setting("password_hash", _hash(password)):
+        return False
+    store.set_setting("password_set_at", time.time())
+    return True
+
+
+def set_password(password: str) -> None:
+    store.set_setting("password_hash", _hash(password))
     store.set_setting("password_set_at", time.time())
 
 
