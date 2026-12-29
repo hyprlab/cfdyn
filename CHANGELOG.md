@@ -7,6 +7,7 @@ What changed in each cfdyn release. Versions follow
 
 - *Sync now* is at the top of every page and syncs every hostname at once. It replaces *Check the address now* on the overview.
 - Each hostname has a sync button that syncs it alone and shows the result in its row.
+- Click anywhere in a hostname's row to edit it, not only its name.
 - The updater's page lists each sync with its date and time. Open one to see the address it found and what it did with each record.
 - The updater's log has dates and times, and is folded away at the foot of its page.
 - *Restart* has moved into the updater's *Container* menu.

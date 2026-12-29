@@ -33,7 +33,12 @@ function remove(row) {
 }
 
 document.querySelectorAll("[data-host]").forEach(function (row) {
-  row.querySelector("[data-edit]").addEventListener("click", function () { editRow(row); });
+  // Anywhere in the row opens it, but not its other controls, nor the end of
+  // selecting an address to copy. The name is a button, for the keyboard.
+  row.addEventListener("click", function (e) {
+    var control = e.target.closest("button, label, input");
+    if (control ? control.hasAttribute("data-edit") : getSelection().isCollapsed) editRow(row);
+  });
   row.querySelector("[data-remove]").addEventListener("click", function () { remove(row); });
   row.querySelector("[data-enable]").addEventListener("change", function (e) {
     var on = e.target.checked;

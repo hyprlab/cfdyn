@@ -6,14 +6,14 @@
 .host {
   display: grid; align-items: center; gap: 6px 16px;
   grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1.25fr) 72px max-content 34px;
-  padding: 10px 6px; border-bottom: 1px solid var(--line); transition: background .12s;
+  padding: 10px 6px; border-bottom: 1px solid var(--line); cursor: pointer; transition: background .12s;
 }
 @media (hover: hover) { .host:hover { background: var(--surface); } }
 /* The one open in the panel. */
 .host.is-open { background: var(--selected); }
 .host-name { display: flex; flex-direction: column; min-width: 0; padding: 2px 0; text-align: left; line-height: 1.35; }
 .host-title { font-size: 14.5px; font-weight: 640; letter-spacing: -0.011em; overflow-wrap: anywhere; }
-@media (hover: hover) { .host-name:hover .host-title { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; } }
+@media (hover: hover) { .host:hover .host-title { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; } }
 .host-zone { font-size: 12.5px; color: var(--faint); }
 .host-live { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13.5px; font-variant-numeric: tabular-nums; }
 .live { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: baseline; gap: 6px; }
