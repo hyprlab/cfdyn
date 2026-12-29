@@ -5,6 +5,8 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+- Sign out asks first, just above your name in the sidebar.
+
 ## [1.2.1] - 2026-12-28
 
 - cryptography, Flask and requests are updated to versions without known vulnerabilities. None of those reported affected how cfdyn uses them.
