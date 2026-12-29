@@ -56,8 +56,9 @@ stopped. A sync runs the updater's image once in a container of its own
 notifications or pings.
 
 **Hostnames.** The managed hostnames, each with the live value of its records:
-green when it is this network's address, amber when it is not. Open one to
-change its addresses or proxy setting, or pause it with its switch. *Stop
+green when it is this network's address, amber when it is not. Click a row to
+change its addresses or proxy setting and to see what recent syncs did with
+it, or pause it with its switch. *Stop
 managing* takes it off the list, leaves its DNS record alone, and can be
 undone from the message that follows. With hostnames in more than one zone,
 the sidebar lists the zones to filter by. N opens a new hostname from any page.

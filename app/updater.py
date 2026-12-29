@@ -4,31 +4,15 @@ from __future__ import annotations
 
 from flask import Blueprint, jsonify, render_template, request
 
-from . import auth, ddns, store, updater_log
+from . import auth, ddns, store, sync
 
 bp = Blueprint("updater", __name__)
 
-LOG_LINES = 2000
 RUNS_SHOWN = 20
 
 
-def _log() -> str:
-    try:
-        return ddns.logs(LOG_LINES)
-    except ddns.DockerUnavailable:
-        return ""  # the page says so itself
-
-
 def _syncs(limit: int) -> dict:
-    """The newest of what the updater did, and of the syncs asked for here."""
-    log = _log()
-    runs = updater_log.runs(log)
-    if log.count("\n") >= LOG_LINES:
-        runs = runs[1:]  # cut off at the start
-    manual = [run for run in map(updater_log.manual_run, store.sync_logs()) if run]
-    if runs:
-        manual = [run for run in manual if run["ts"] >= runs[0]["ts"]]
-    runs = sorted(runs + manual, key=lambda run: run["ts"], reverse=True)
+    runs = sync.history()
     return {"runs": runs[:limit], "more": len(runs) > limit, "limit": limit, "step": RUNS_SHOWN,
             "quiet": store.get_config()["QUIET"]}
 
@@ -95,7 +79,7 @@ def act(action: str):
 @auth.login_required
 def syncs():
     """The list alone, which the scripts ask for to keep it current."""
-    limit = max(1, min(request.args.get("limit", RUNS_SHOWN, type=int), LOG_LINES))
+    limit = max(1, min(request.args.get("limit", RUNS_SHOWN, type=int), sync.LOG_LINES))
     return jsonify(html=render_template("partials/syncs.html", **_syncs(limit)))
 
 
@@ -104,7 +88,7 @@ def syncs():
 def logs():
     """The updater's log and that of every sync asked for here, in order."""
     try:
-        lines = ddns.logs(LOG_LINES).splitlines()
+        lines = ddns.logs(sync.LOG_LINES).splitlines()
     except ddns.DockerUnavailable as exc:
         return {"logs": "", "error": str(exc)}, 503
     since = lines[0] if lines else ""

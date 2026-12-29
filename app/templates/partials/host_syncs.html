@@ -1,0 +1,24 @@
+{#- What each sync did with one hostname, newest first, in the panel it is
+    edited in (host-syncs.js). -#}
+{% from "partials/macros.html" import state %}
+{% if activity %}
+<ul class="host-syncs">
+  {% for a in activity %}
+  <li>
+    <time datetime="{{ a.ts | isotime }}" data-stamp>{{ a.ts | clock }}</time>
+    <span class="sync-what {{ 'is-changed' if a.changes }}">{{ state(a.summary, a.tone) }}</span>
+    {% if a.manual %}<span class="chip chip--muted">Manual</span>{% endif %}
+    {% if a.changes or a.problems %}
+    <div class="host-sync-detail">
+      {% for line in a.changes %}<p>{{ line }}</p>{% endfor %}
+      {% for line in a.problems %}<p class="is-problem">{{ line }}</p>{% endfor %}
+    </div>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% if more %}<button class="btn btn--xs" type="button" data-older="{{ older }}">Show older</button>{% endif %}
+{% else %}
+<p class="hint">Nothing in the updater's log about this hostname yet.</p>
+{% endif %}
+{% if quiet %}<p class="hint">Quiet logging is on, so only changes and problems are listed.</p>{% endif %}

@@ -20,6 +20,7 @@ Everything cfdyn does. The [README](../README.md) has the short version, and
 - Per-hostname IPv4 and IPv6 and proxy settings.
 - The live value of each record, and whether it is this network's address.
 - Sync one hostname, or all of them, without waiting for the next check.
+- What recent syncs did with a hostname, beside its settings.
 - Pause a hostname, or stop managing it, with an undo.
 - Filter by zone.
 - Records in your zones that cfdyn does not manage yet, on a page of their

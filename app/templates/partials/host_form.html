@@ -28,6 +28,10 @@
           <p class="hint">A record that already exists keeps its own setting.</p>
         </div>
         <label class="switch switch--row" data-edit-only hidden><span>Keep this hostname updated</span><input type="checkbox" name="enabled" role="switch" checked></label>
+        <section class="host-activity" id="host-activity" data-edit-only hidden aria-labelledby="host-activity-title">
+          <h3 class="host-activity-title" id="host-activity-title">Sync activity</h3>
+          <div id="host-syncs"></div>
+        </section>
       </div>
       <div class="panel-foot">
         <p class="form-error" id="host-error" role="alert" hidden></p>

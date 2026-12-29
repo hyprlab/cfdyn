@@ -153,3 +153,47 @@ def manual_run(log: str) -> dict | None:
     run["other"] = [line for line in run["other"] if not _STOP_RE.match(line)]
     run["manual"] = True
     return run
+
+
+def _shown_name(name: str) -> str:
+    """The name as upstream writes it: an international one in its own letters."""
+    try:
+        return name.encode("ascii").decode("idna")
+    except UnicodeError:
+        return name
+
+
+def for_hostname(found: list[dict], name: str) -> list[dict]:
+    """What each check did with one hostname, for those it was part of."""
+    name = _shown_name(name)
+    # Not a longer name that ends or begins with this one.
+    named = re.compile(rf"(?<![\w.*-]){re.escape(name)}(?![\w-]|\.\w)")
+    activity = []
+    for run in found:
+        if run["kind"] != "check":
+            continue
+        records = [r for r in run["records"] if r["name"] == name]
+        problems = [line for line in run["problems"] if named.search(line)]
+        if not run["records"] and not run["manual"]:
+            problems = run["problems"]  # it got to no hostname at all
+        if records or problems:
+            activity.append({"ts": run["ts"], "manual": run["manual"], "problems": problems,
+                             **_activity(records, problems, run["addresses"])})
+    return activity
+
+
+def _activity(records: list[dict], problems: list[str], addresses: dict[str, str]) -> dict:
+    changes = []
+    for record in records:
+        if record["changed"]:
+            address = addresses.get("IPv6" if record["type"] == "AAAA" else "IPv4", "")
+            to = f" to {address}" if address and record["outcome"] == "Updated" else ""
+            changes.append(f"{record['type']}: {record['outcome'].lower()}{to}")
+    outcomes = {r["outcome"] for r in records if r["changed"]}
+    if problems:
+        summary, tone = ("Partly synced", "warn") if records else ("Sync failed", "bad")
+    elif changes:
+        summary, tone = (outcomes.pop() if len(outcomes) == 1 else "Changed"), "ok"
+    else:
+        summary, tone = UNCHANGED, "ok"
+    return {"summary": summary, "tone": tone, "changes": changes}

@@ -29,6 +29,18 @@ html.is-widening, html.is-widening * { cursor: col-resize !important; user-selec
 .panel-form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 20px; }
 .panel-body .hint { display: block; margin-top: 6px; }
+/* What the syncs did with the hostname. */
+.host-activity { padding-top: 18px; border-top: 1px solid var(--line); }
+.host-activity-title { margin-bottom: 6px; font-size: 13.5px; font-weight: 700; }
+.host-syncs { margin: 0; padding: 0; list-style: none; }
+.host-syncs li {
+  display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: center; gap: 2px 14px;
+  min-height: 36px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px;
+}
+.host-syncs time { min-width: 112px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.host-sync-detail { grid-column: 2 / -1; color: var(--muted); overflow-wrap: anywhere; }
+.host-sync-detail .is-problem { color: var(--danger); }
+.host-activity .btn { margin-top: 12px; }
 .panel-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex: none; padding: 12px 20px; border-top: 1px solid var(--line); }
 .panel-foot .form-error { flex: 1; margin: 0; }
 .panel-foot .btn { flex: none; min-width: 84px; }

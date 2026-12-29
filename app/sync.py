@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import threading
 
-from flask import Blueprint, jsonify, render_template
+from flask import Blueprint, jsonify, render_template, request
 
 from . import auth, cloudflare, ddns, store, updater_log
 from .monitor import monitor
 
 bp = Blueprint("sync", __name__)
+
+LOG_LINES = 2000   # of the updater's log, read for what it did
+ACTIVITY_SHOWN = 10
 
 # One at a time. Rows clicked one after the other wait their turn.
 _lock = threading.Lock()
@@ -45,6 +48,21 @@ def _sync(domains: list[dict], *, waf_lists: bool) -> dict:
     return run
 
 
+def history() -> list[dict]:
+    """What the updater did, and the syncs asked for here, newest first."""
+    try:
+        log = ddns.logs(LOG_LINES)
+    except ddns.DockerUnavailable:
+        log = ""  # the page says so itself
+    runs = updater_log.runs(log)
+    if log.count("\n") >= LOG_LINES:
+        runs = runs[1:]  # cut off at the start
+    manual = [run for run in map(updater_log.manual_run, store.sync_logs()) if run]
+    if runs:
+        manual = [run for run in manual if run["ts"] >= runs[0]["ts"]]
+    return sorted(runs + manual, key=lambda run: run["ts"], reverse=True)
+
+
 def _reread(zone_ids: set[str]) -> dict[str, dict[str, str]]:
     """The records of these zones as they are after a sync, by hostname."""
     monitor.invalidate_records()
@@ -59,6 +77,11 @@ def _reread(zone_ids: set[str]) -> dict[str, dict[str, str]]:
     return live
 
 
+def _find(domain_id: int) -> dict | None:
+    return next((d for d in store.list_domains() if d["id"] == domain_id), None)
+
+
+GONE = {"error": "That hostname is no longer in the list. Reload the page."}, 404
 ERRORS = (ddns.DockerUnavailable, RuntimeError, OSError)
 
 
@@ -81,9 +104,9 @@ def everything():
 @auth.login_required
 def one(domain_id: int):
     """One hostname, paused or not: its button is a clear enough request."""
-    domain = next((d for d in store.list_domains() if d["id"] == domain_id), None)
+    domain = _find(domain_id)
     if domain is None:
-        return {"error": "That hostname is no longer in the list. Reload the page."}, 404
+        return GONE
     try:
         run = _sync([domain], waf_lists=False)
     except ERRORS as exc:
@@ -97,3 +120,17 @@ def one(domain_id: int):
         live=render_template("partials/host_live.html", d=domain, detected=detected,
                              rec=live.get(domain["name"], {})) if live else None,
     )
+
+
+@bp.get("/hostnames/<int:domain_id>/syncs")
+@auth.login_required
+def activity(domain_id: int):
+    """What the updater did with one hostname, for the panel it is edited in."""
+    domain = _find(domain_id)
+    if domain is None:
+        return GONE
+    limit = max(1, min(request.args.get("limit", ACTIVITY_SHOWN, type=int), LOG_LINES))
+    found = updater_log.for_hostname(history(), domain["name"])
+    return jsonify(html=render_template(
+        "partials/host_syncs.html", activity=found[:limit], more=len(found) > limit,
+        older=limit + ACTIVITY_SHOWN * 2, quiet=store.get_config()["QUIET"]))

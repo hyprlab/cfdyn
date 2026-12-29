@@ -4,6 +4,7 @@
 import { api, setBusy } from "../ui/js/api.js";
 import { formError, openDialogElement, plainKey } from "../ui/js/dom.js";
 import { reloadWith, toast } from "../ui/js/toast.js";
+import { showSyncs } from "./host-syncs.js";
 import { closePanel, isPanelOpen, openPanel } from "./panel.js";
 
 var DRAFT_KEY = "host-form";
@@ -30,7 +31,7 @@ function fill(host) {
   f.proxied.checked = host.proxied;
   f.enabled.checked = host.enabled;
   form.querySelector("[data-new-only]").hidden = editing;
-  form.querySelector("[data-edit-only]").hidden = !editing;
+  form.querySelectorAll("[data-edit-only]").forEach(function (el) { el.hidden = !editing; });
   form.querySelector(".btn-label").textContent = editing ? "Save" : "Add hostname";
   document.getElementById("host-heading").textContent = editing ? host.name : "New hostname";
   formError(error, "");
@@ -56,6 +57,7 @@ function show(host, typed, slide) {
   clean = read();
   if (typed) fill(typed);
   markRow(host.id);
+  showSyncs(host.id);
   (host.id ? document.getElementById("host-heading") : form.elements.name).focus({ preventScroll: true });
 }
 

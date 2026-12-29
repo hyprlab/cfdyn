@@ -75,6 +75,29 @@ def test_a_start_with_bad_settings():
     assert updater_log.runs(warned)[0]["summary"] == "Updater started"
 
 
+def test_what_was_done_with_one_hostname():
+    runs = updater_log.runs(START + CHECK + NEXT + STOP + FAILED)
+    changed, failed = updater_log.for_hostname(runs, "home.example.com")
+    assert (changed["summary"], changed["changes"]) == ("Updated", ["A: updated to 203.0.113.7"])
+    assert (failed["summary"], len(failed["problems"])) == ("Sync failed", 1)
+    # The second check reached no hostname, so it failed for this one too.
+    assert [a["summary"] for a in updater_log.for_hostname(runs, "*.example.com")] == ["Up to date", "Sync failed"]
+
+
+def test_a_problem_belongs_to_the_hostname_it_names():
+    stamp = "2026-12-29T09:00:01.000000000Z "
+    runs = updater_log.runs(f"{stamp}🤷 The A records for a.example.org are already up to date\n"
+                            f"{stamp}😞 Failed to retrieve A records for vpn.example.com: timeout\n")
+    assert [a["summary"] for a in updater_log.for_hostname(runs, "vpn.example.com")] == ["Sync failed"]
+    for other in ("example.com", "vpn.example", "*.example.com"):
+        assert updater_log.for_hostname(runs, other) == []
+
+
+def test_an_international_hostname_is_found():
+    runs = updater_log.runs("2026-12-29T09:00:01.000000000Z 🤷 The A records for bücher.example.com are already up to date\n")
+    assert len(updater_log.for_hostname(runs, "xn--bcher-kva.example.com")) == 1
+
+
 # ---- one check in a container of its own --------------------------------------
 
 def test_the_environment_of_one_check(owner):
@@ -186,3 +209,12 @@ def test_the_list_of_syncs(running):
 def test_sync_is_on_every_page(running, url):
     html = running.html(url)
     assert html.count("data-sync-all") == 1 and 'title="Read Cloudflare again"' in html
+
+
+def test_the_activity_in_the_panel(running):
+    store.add_sync(CHECK.replace("T09:", "T11:"))
+    host = store.list_domains()[0]["id"]
+    html = running.get(f"/hostnames/{host}/syncs").get_json()["html"]
+    assert html.index("A: updated to 203.0.113.7") < html.index("Up to date") and ">Manual<" in html
+    assert "Show older" in running.get(f"/hostnames/{host}/syncs?limit=1").get_json()["html"]
+    assert running.get("/hostnames/999/syncs").status_code == 404
