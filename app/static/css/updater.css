@@ -1,7 +1,47 @@
-/* The updater's log. */
+/* The updater: what it did, a row for each sync, and its log. */
 
+.syncs { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.syncs > li { border-bottom: 1px solid var(--line); }
+.sync > summary {
+  display: grid; grid-template-columns: 16px 148px minmax(0, 1fr) max-content; align-items: center; gap: 4px 12px;
+  min-height: 42px; padding: 7px 6px; font-size: 13.5px; cursor: pointer; list-style: none; transition: background .12s;
+}
+.sync > summary::-webkit-details-marker { display: none; }
+@media (hover: hover) { .sync > summary:hover { background: var(--surface); } }
+.sync-chev { width: 15px; height: 15px; color: var(--faint); transition: transform .15s; }
+.sync[open] .sync-chev { transform: rotate(90deg); }
+.sync time { color: var(--muted); font-variant-numeric: tabular-nums; }
+.sync-what { min-width: 0; overflow-wrap: anywhere; }
+/* Most checks find nothing to do: only the dot says so, and a change stands out. */
+.sync-what .state { font-weight: 500; }
+.sync-what :is(.state--ok, .state--idle) { color: var(--muted); }
+.sync-what .state--ok::before { background: var(--ok); }
+.sync-what.is-changed .state { color: var(--ink); font-weight: 680; }
+
+.sync-body { display: flex; flex-direction: column; gap: 12px; padding: 4px 6px 16px 34px; font-size: 13.5px; }
+.sync-body ul { margin: 0; padding: 0; list-style: none; }
+.sync-address { display: flex; flex-wrap: wrap; gap: 4px 20px; color: var(--muted); }
+.sync-address strong { font-weight: 620; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.sync-records li { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 170px); gap: 12px; padding: 5px 0; }
+.sync-records li + li { border-top: 1px solid var(--line); }
+.sync-name { overflow-wrap: anywhere; }
+.sync-type { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--faint); align-self: center; }
+.sync-outcome { color: var(--muted); overflow-wrap: anywhere; }
+.sync-records .is-changed :is(.sync-name, .sync-outcome) { font-weight: 650; color: var(--ink); }
+.sync-problems { color: var(--danger); overflow-wrap: anywhere; }
+.sync-other { max-height: 260px; overflow: auto; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.syncs-more, .syncs-quiet { margin-top: 12px; }
+
+.log-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .log { height: min(56vh, 560px); white-space: pre-wrap; overflow-wrap: anywhere; }
+.log time { color: var(--faint); }
 .log .is-error { color: var(--danger); }
 .log .is-warn { color: var(--warn); }
 .log .is-change { color: var(--ok); }
 .log-empty { color: var(--faint); }
+
+@container content (max-width: 560px) {
+  .sync > summary { grid-template-columns: 16px minmax(0, 1fr) max-content; }
+  .sync-what { grid-column: 2 / -1; grid-row: 2; }
+  .sync-records li { grid-template-columns: minmax(0, 1fr) 46px minmax(0, 96px); }
+}

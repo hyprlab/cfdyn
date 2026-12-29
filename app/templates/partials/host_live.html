@@ -1,0 +1,12 @@
+{#- A hostname's records as they are in Cloudflare, against this network's
+    address. Included by hostnames.html, and returned on its own after a sync. -#}
+{% macro live_value(type, value) %}
+          {% set now = detected[type] %}
+          <span class="live {{ 'is-missing' if not value else 'is-behind' if now and value != now else 'is-current' if now }}">
+            <span class="live-type">{{ type }}</span>
+            <span class="live-value">{{ value or "Not created yet" }}</span>
+            {% if value and now and value != now %}<span class="visually-hidden">, not this network's address</span>{% endif %}
+          </span>
+{% endmacro %}
+            {% if d.use_ip4 %}{{ live_value("A", rec.get("A")) }}{% endif %}
+            {% if d.use_ip6 %}{{ live_value("AAAA", rec.get("AAAA")) }}{% endif %}

@@ -12,7 +12,7 @@ def domains():
 # ---- the CSRF token and signing in ----------------------------------------
 
 @pytest.mark.parametrize("url, plain", [
-    ("/hostnames", 302), ("/settings", 302), ("/settings/token", 302), ("/updater/stop", 302), ("/api/sample", 400),
+    ("/hostnames", 302), ("/settings", 302), ("/settings/token", 302), ("/updater/stop", 302), ("/api/nothing", 400),
 ])
 def test_a_change_without_the_token_is_refused(owner, url, plain):
     assert owner.client.post(url, json={}, headers={"X-CSRF": "wrong"}).status_code == 400
@@ -162,8 +162,5 @@ def test_an_updater_failure_is_told(owner):
 
 
 def test_the_log(running, owner):
-    assert running.get("/api/logs").get_json() == {"logs": "Checking the IP addresses\n"}
-
-
-def test_checking_the_address_now(running):
-    assert running.post("/api/sample").get_json()["ip4"] == "203.0.113.7"
+    logs = running.get("/api/logs").get_json()["logs"]
+    assert logs.splitlines()[0] == "2026-12-29T10:20:47.000000000Z 🌐 Detected IPv4 address: 203.0.113.7"

@@ -4,23 +4,41 @@ from __future__ import annotations
 
 from flask import Blueprint, jsonify, render_template, request
 
-from . import auth, ddns, store
+from . import auth, ddns, store, updater_log
 
 bp = Blueprint("updater", __name__)
 
-LOG_LINES = 300
+LOG_LINES = 2000
+RUNS_SHOWN = 20
+
+
+def _log() -> str:
+    try:
+        return ddns.logs(LOG_LINES)
+    except ddns.DockerUnavailable:
+        return ""  # the page says so itself
+
+
+def _syncs(limit: int) -> dict:
+    """The newest of what the updater did, and of the syncs asked for here."""
+    log = _log()
+    runs = updater_log.runs(log)
+    if log.count("\n") >= LOG_LINES:
+        runs = runs[1:]  # cut off at the start
+    manual = [run for run in map(updater_log.manual_run, store.sync_logs()) if run]
+    if runs:
+        manual = [run for run in manual if run["ts"] >= runs[0]["ts"]]
+    runs = sorted(runs + manual, key=lambda run: run["ts"], reverse=True)
+    return {"runs": runs[:limit], "more": len(runs) > limit, "limit": limit, "step": RUNS_SHOWN,
+            "quiet": store.get_config()["QUIET"]}
 
 
 @bp.get("/updater")
 @auth.login_required
 def index():
-    try:
-        logs = ddns.logs(LOG_LINES)
-    except ddns.DockerUnavailable:
-        logs = ""  # the page says so itself
     return render_template(
         "updater.html",
-        logs=logs,
+        **_syncs(RUNS_SHOWN),
         events=store.recent_events(20),
         last_applied=store.get_setting("last_applied", 0),
         last_update_check=store.get_setting("last_update_check", 0),
@@ -73,11 +91,23 @@ def act(action: str):
         return {"error": str(exc)}, 502
 
 
+@bp.get("/updater/syncs")
+@auth.login_required
+def syncs():
+    """The list alone, which the scripts ask for to keep it current."""
+    limit = max(1, min(request.args.get("limit", RUNS_SHOWN, type=int), LOG_LINES))
+    return jsonify(html=render_template("partials/syncs.html", **_syncs(limit)))
+
+
 @bp.get("/api/logs")
 @auth.login_required
 def logs():
-    tail = request.args.get("tail", LOG_LINES, type=int)
+    """The updater's log and that of every sync asked for here, in order."""
     try:
-        return jsonify(logs=ddns.logs(max(1, min(tail, 2000))))
+        lines = ddns.logs(LOG_LINES).splitlines()
     except ddns.DockerUnavailable as exc:
         return {"logs": "", "error": str(exc)}, 503
+    since = lines[0] if lines else ""
+    manual = [line for log in store.sync_logs() for line in log.splitlines()]
+    lines += [line for line in manual if line >= since]
+    return jsonify(logs="\n".join(sorted(lines, key=lambda line: line.partition(" ")[0])))

@@ -5,14 +5,6 @@
 {% block actions %}
         <button class="iconbtn" type="button" data-new-host aria-label="New hostname" title="New hostname (n)">{{ icon("plus") }}</button>
 {% endblock %}
-{% macro live_value(type, value) %}
-          {% set now = detected[type] %}
-          <span class="live {{ 'is-missing' if not value else 'is-behind' if now and value != now else 'is-current' if now }}">
-            <span class="live-type">{{ type }}</span>
-            <span class="live-value">{{ value or "Not created yet" }}</span>
-            {% if value and now and value != now %}<span class="visually-hidden">, not this network's address</span>{% endif %}
-          </span>
-{% endmacro %}
 {% block content %}
 {% if domains %}
       <ul class="hosts">
@@ -21,13 +13,13 @@
         <li class="host {{ 'is-paused' if not d.enabled }}" data-host="{{ d.id }}" data-name="{{ d.name }}"
             data-families="{{ 'both' if d.use_ip4 and d.use_ip6 else 'ip4' if d.use_ip4 else 'ip6' }}"
             data-proxied="{{ '1' if d.proxied }}" data-enabled="{{ '1' if d.enabled }}">
+          <button class="iconbtn" type="button" data-sync aria-label="Sync {{ d.name }} now" title="Sync now">{{ icon("refresh") }}</button>
           <button class="host-name" type="button" data-edit title="Edit {{ d.name }}">
             <span class="host-title">{{ d.name }}</span>
             <span class="host-zone">{{ d.zone_name or "Zone unknown" }}</span>
           </button>
           <span class="host-live">
-            {% if d.use_ip4 %}{{ live_value("A", rec.get("A")) }}{% endif %}
-            {% if d.use_ip6 %}{{ live_value("AAAA", rec.get("AAAA")) }}{% endif %}
+            {% include "partials/host_live.html" %}
           </span>
           <span class="host-proxy">{% if d.proxied %}<span class="chip chip--muted">Proxied</span>{% endif %}</span>
           <label class="switch" title="Keep this hostname updated">

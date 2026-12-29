@@ -47,11 +47,11 @@ def create_app() -> Flask:
         TEMPLATES_AUTO_RELOAD=False,
     )
 
-    from . import account, avatars, hostnames, security, settings, setup, templating, updater, views
+    from . import account, avatars, hostnames, security, settings, setup, sync, templating, updater, views
 
     security.init_app(app)
     templating.init_app(app, __version__)
-    for module in (views, setup, account, avatars, hostnames, settings, updater):
+    for module in (views, setup, account, avatars, hostnames, settings, updater, sync):
         app.register_blueprint(module.bp)
 
     from .monitor import monitor

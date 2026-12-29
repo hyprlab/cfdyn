@@ -1,7 +1,9 @@
-/* The updater's log, followed as it grows. */
+/* The updater's log as it wrote it, followed as it grows while it is open. */
 import { get } from "../ui/js/api.js";
+import { stamp } from "./times.js";
 
 var EVERY = 5000;
+var section = document.getElementById("full-log");
 var log = document.getElementById("log");
 var follow = document.getElementById("log-follow");
 
@@ -25,13 +27,23 @@ function paint(text) {
     log.appendChild(empty);
     return;
   }
-  text.replace(/\n$/, "").split("\n").forEach(function (line) {
+  var lines = document.createDocumentFragment();
+  text.replace(/\n$/, "").split("\n").forEach(function (whole) {
+    // Docker's timestamp, then the line. An empty one only parts two checks.
+    var cut = whole.indexOf(" "), when = new Date(whole.slice(0, cut)), line = whole.slice(cut + 1);
     var span = document.createElement("span");
-    span.textContent = line + "\n";
+    if (line.trim() && !isNaN(when)) {
+      var time = document.createElement("time");
+      time.textContent = stamp(when, true);
+      span.append(time, "  ", line, "\n");
+    } else {
+      span.textContent = line + "\n";
+    }
     var tone = TONES.find(function (t) { return t[0].test(line); });
     if (tone) span.className = tone[1];
-    log.appendChild(span);
+    lines.appendChild(span);
   });
+  log.appendChild(lines);
   if (follow.checked) log.scrollTop = log.scrollHeight;
 }
 
@@ -41,7 +53,7 @@ function load() {
 }
 
 if (log) {
-  paint(log.textContent);
-  setInterval(function () { if (follow.checked && !document.hidden) load(); }, EVERY);
+  setInterval(function () { if (section.open && follow.checked && !document.hidden) load(); }, EVERY);
+  section.addEventListener("toggle", function () { if (section.open) load(); });
   follow.addEventListener("change", function () { if (follow.checked) load(); });
 }

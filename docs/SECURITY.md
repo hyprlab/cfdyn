@@ -42,4 +42,4 @@ and don't run cfdyn.
 
 cfdyn runs the updater with the hardening upstream recommends: a read-only
 root filesystem, all capabilities dropped, `no-new-privileges`, and a non-root
-user.
+user. The short-lived container behind *Sync now* runs the same way.

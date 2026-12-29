@@ -1,7 +1,6 @@
-/* The overview keeps itself current, and "Check the address now" takes a
- * reading at once instead of at the next minute. */
-import { api, get } from "../ui/js/api.js";
-import { toastError } from "../ui/js/toast.js";
+/* The overview keeps itself current. */
+import { get } from "../ui/js/api.js";
+import { localTimes } from "./times.js";
 
 var EVERY = 30000;
 var pane = document.getElementById("overview");
@@ -10,6 +9,7 @@ function refresh() {
   return get(pane.getAttribute("data-src")).then(function (data) {
     // Rendered and escaped by the server, from the page's own template.
     pane.innerHTML = data.html;
+    localTimes(pane);
   });
 }
 
@@ -21,14 +21,3 @@ if (pane) {
     refresh().catch(function () {});
   }, EVERY);
 }
-
-document.querySelectorAll("[data-check]").forEach(function (button) {
-  button.addEventListener("click", function () {
-    button.classList.add("is-busy");
-    button.disabled = true;
-    api("/api/sample").then(refresh).catch(toastError).finally(function () {
-      button.classList.remove("is-busy");
-      button.disabled = false;
-    });
-  });
-});

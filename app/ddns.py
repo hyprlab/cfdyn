@@ -15,6 +15,7 @@ import time
 from typing import Any
 
 import docker
+import requests
 from docker.errors import APIError, DockerException, ImageNotFound, NotFound
 
 from . import schema, store
@@ -197,13 +198,13 @@ def build_environment() -> dict[str, str]:
     return env
 
 
-def _container_spec() -> dict[str, Any]:
+def _container_spec(environment: dict[str, str] | None = None) -> dict[str, Any]:
     volume_source = secrets_volume_source()
     spec: dict[str, Any] = {
         "image": image_ref(),
         "name": CONTAINER_NAME,
         "detach": True,
-        "environment": build_environment(),
+        "environment": build_environment() if environment is None else environment,
         "network_mode": store.get_setting("ddns_network_mode", "host"),
         "restart_policy": {"Name": "unless-stopped"},
         "user": RUN_AS,
@@ -297,6 +298,21 @@ def check_for_update() -> dict[str, Any]:
     }
 
 
+def _ensure_image() -> None:
+    try:
+        client().images.get(image_ref())
+    except ImageNotFound:
+        pull_image()
+
+
+def _create_and_start(spec: dict[str, Any], token: str):
+    container = client().containers.create(**spec)
+    if "volumes" not in spec:
+        _push_token_into(container, token)
+    container.start()
+    return container
+
+
 def apply_config(*, pull: bool = False) -> dict[str, Any]:
     """Recreate the updater so it picks up the current configuration.
 
@@ -316,10 +332,7 @@ def apply_config(*, pull: bool = False) -> dict[str, Any]:
     if pull:
         pull_image()
     else:
-        try:
-            client().images.get(image_ref())
-        except ImageNotFound:
-            pull_image()
+        _ensure_image()
 
     existing = find_container()
     if existing is not None:
@@ -329,15 +342,63 @@ def apply_config(*, pull: bool = False) -> dict[str, Any]:
             pass
         existing.remove(force=True)
 
-    spec = _container_spec()
-    container = client().containers.create(**spec)
-    if "volumes" not in spec:
-        _push_token_into(container, token)
-    container.start()
+    container = _create_and_start(_container_spec(), token)
 
     store.set_setting("last_applied", time.time())
     store.log_event("info", f"Applied configuration and started {CONTAINER_NAME}.")
     return {"id": container.id, "name": container.name}
+
+
+# Options a single check leaves out: a schedule, what @once refuses to run with,
+# and pings that would tell a monitoring service the updater itself has stopped.
+_ONCE_WITHOUT = {"UPDATE_CRON", "UPDATE_ON_START", "DELETE_ON_STOP", "QUIET",
+                 "HEALTHCHECKS", "UPTIMEKUMA", "SHOUTRRR"}
+
+
+def once_environment(domains: list[dict], *, waf_lists: bool) -> dict[str, str]:
+    """The env block for checking ``domains`` once, paused or not."""
+    config = {key: value for key, value in store.get_config().items()
+              if key not in _ONCE_WITHOUT and (waf_lists or "WAF_" not in key)}
+    env = schema.render_env({**config, "UPDATE_CRON": "@once"})
+    env.update(schema.compile_domain_env([{**d, "enabled": True} for d in domains]))
+    env["CLOUDFLARE_API_TOKEN_FILE"] = TOKEN_PATH_IN_DDNS
+    return env
+
+
+def run_once(domains: list[dict], *, waf_lists: bool) -> tuple[str, int]:
+    """Check ``domains`` once in a container of its own, beside the updater.
+    Returns its log, with timestamps, and its exit code."""
+    token = store.get_token()
+    if not token:
+        raise RuntimeError("Add a Cloudflare API token first.")
+    name = f"{CONTAINER_NAME}-sync"
+    client()  # says so if Docker is out of reach
+    _discard(name)  # one left by a console that was killed
+    _ensure_image()
+    write_token_file(token)
+
+    spec = _container_spec(once_environment(domains, waf_lists=waf_lists))
+    spec.update(name=name, labels={**LABELS, "io.cfdyn.role": "sync"})
+    del spec["restart_policy"]
+    limit = min(60 + 10 * len(domains), 600)
+    try:
+        container = _create_and_start(spec, token)
+        try:
+            exit_code = container.wait(timeout=limit)["StatusCode"]
+        except (requests.ReadTimeout, requests.ConnectionError):
+            raise RuntimeError(f"The sync took longer than {limit} seconds and was stopped.") from None
+        return container.logs(timestamps=True).decode("utf-8", errors="replace"), exit_code
+    except APIError as exc:
+        raise DockerUnavailable(f"Docker refused the request: {exc}") from exc
+    finally:
+        _discard(name)
+
+
+def _discard(name: str) -> None:
+    try:
+        client().containers.get(name).remove(force=True)
+    except (NotFound, APIError, DockerUnavailable):
+        pass
 
 
 def start() -> None:
@@ -419,14 +480,15 @@ def status() -> dict[str, Any]:
     return result
 
 
-def logs(tail: int = 200) -> str:
+def logs(tail: int) -> str:
+    """The end of the updater's log, each line after Docker's timestamp."""
     container = find_container()
     if container is None:
         return ""
     try:
-        raw = container.logs(tail=tail, timestamps=False, stdout=True, stderr=True)
+        raw = container.logs(tail=tail, timestamps=True)
     except APIError as exc:
-        return f"Couldn't read logs: {exc}"
+        raise DockerUnavailable(f"Couldn't read the updater's log: {exc}") from exc
     return raw.decode("utf-8", errors="replace")
 
 

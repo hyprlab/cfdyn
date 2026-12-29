@@ -45,7 +45,15 @@ one is checked before it takes effect.
 and the sync history: one bar per minute, green when your records match the
 detected address, amber when a record is behind, red when something is wrong.
 cfdyn measures this itself against the Cloudflare API; it does not read the
-updater's log. *Check the address now* takes a reading at once.
+updater's log.
+
+**Sync now.** The round arrow at the top of every page syncs every hostname
+at once instead of at the next scheduled check. The one at the start of a
+hostname's row syncs that hostname alone, even while it is paused. Both use
+the settings as they are saved, applied or not, and work while the updater is
+stopped. A sync runs the updater's image once in a container of its own
+(`cloudflare-ddns-sync`), which is removed when it is done. It sends no
+notifications or pings.
 
 **Hostnames.** The managed hostnames, each with the live value of its records:
 green when it is this network's address, amber when it is not. Open one to
@@ -60,9 +68,12 @@ record types unless you choose others. *Read Cloudflare again*, the cloud at
 the top of every page, re-reads every zone the token can edit, bypassing the
 caches.
 
-**Updater.** Start, stop or restart the updater and follow its log. The
-*Container* menu checks for a new upstream image, recreates the container, or
-removes it.
+**Updater.** Start or stop the updater, and see what it did: a row for each
+sync, start and stop, with its date and time in your browser's timezone. Open
+a row for the address it found and what it did with each record. Syncs you
+asked for are marked *Manual*. The log itself is under *Full log* at the foot
+of the page. The *Container* menu restarts the updater, checks for a new
+upstream image, recreates the container, or removes it.
 
 **Settings.** The gear at the foot of the sidebar opens it over any page. Each
 option saves as you change it.

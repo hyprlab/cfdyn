@@ -9,7 +9,6 @@
 {% endmacro %}
 {% block actions %}
         {% if status.running %}
-        <button class="iconbtn" type="button" data-updater="restart" aria-label="Restart the updater" title="Restart">{{ icon("refresh") }}</button>
         <button class="iconbtn" type="button" data-updater="stop" aria-label="Stop the updater" title="Stop"{% if shell.deletes_on_stop %} data-ask="Stop the updater and delete its records?" data-ask-text="Delete records on stop is on, so the managed hostnames stop resolving." data-ask-action="Stop"{% endif %}>{{ icon("stop") }}</button>
         {% elif status.exists %}
         {{ updater_button("start", "Start", "Starting…", "btn--primary btn--xs", "play") }}
@@ -21,7 +20,8 @@
           <div class="menupop" role="menu" hidden>
             {% if status.docker %}
             {{ menu_action("check", "Check for updates", "cloud-sync") }}
-            {{ menu_action("apply", "Recreate" if status.exists else "Install and start", "refresh" if status.exists else "download") }}
+            {% if status.running %}{{ menu_action("restart", "Restart", "power") }}{% endif %}
+            {{ menu_action("apply", "Recreate" if status.exists else "Install and start", "box" if status.exists else "download") }}
             {% endif %}
             <button class="menuopt" type="button" role="menuitem" data-open="settings-modal" data-settings-section="container">{{ icon("settings") }}<span>Container settings</span></button>
             <a class="menuopt" role="menuitem" href="{{ upstream_url }}/releases" target="_blank" rel="noopener">{{ icon("log") }}<span>Upstream releases</span></a>
@@ -54,15 +54,23 @@
       </dl>
 
       <section>
-        <div class="section-head">
-          <h2>Log</h2>
-          <label class="switch"><span>Follow</span><input type="checkbox" role="switch" id="log-follow" checked></label>
+        <div class="section-head"><h2>Syncs</h2></div>
+        <div id="syncs" data-src="{{ url_for('updater.syncs') }}">
+{% include "partials/syncs.html" %}
         </div>
-        <pre class="log" id="log" tabindex="0" aria-label="The updater's log" data-src="{{ url_for('updater.logs') }}">{{ logs }}</pre>
       </section>
 
       <section>
         <div class="section-head"><h2>Console activity</h2></div>
         {% include "partials/events.html" %}
       </section>
+
+      <details class="more" id="full-log">
+        <summary>{{ icon("chevron-right") }}Full log</summary>
+        <div class="log-head">
+          <p class="hint">The updater's last 2,000 lines, the newest at the bottom.</p>
+          <label class="switch"><span>Follow</span><input type="checkbox" role="switch" id="log-follow" checked></label>
+        </div>
+        <pre class="log" id="log" tabindex="0" aria-label="The updater's log" data-src="{{ url_for('updater.logs') }}"></pre>
+      </details>
 {% endblock %}

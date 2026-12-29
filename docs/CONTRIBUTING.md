@@ -30,6 +30,8 @@ the local container, to try a change the way it runs in production.
 | --- | --- |
 | `app/schema.py` | Every upstream option, typed and documented. The one file to edit when upstream changes |
 | `app/ddns.py` | The updater container: pull, create, update, logs |
+| `app/sync.py` | Syncing on request, in a container that runs once |
+| `app/updater_log.py` | Reads the updater's log into syncs, starts and stops |
 | `app/cloudflare.py` | Read-only Cloudflare client and address detection |
 | `app/store.py` | SQLite persistence and token encryption |
 | `app/monitor.py` | Background sampler for the sync history |

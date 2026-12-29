@@ -42,8 +42,8 @@ project.
   take over.
 - Settings has every option the updater supports, with defaults left out of
   the generated configuration.
-- Start, stop, restart or recreate the updater and follow its log from the
-  console.
+- Sync one hostname or all of them at once, and see what each sync changed.
+- Start, stop, restart or recreate the updater from the console.
 - The updater is favonia's published image, run unmodified.
 - Check for and install a new upstream version from the console, or let cfdyn
   do it daily.

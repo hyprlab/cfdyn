@@ -19,6 +19,7 @@ Everything cfdyn does. The [README](../README.md) has the short version, and
 
 - Per-hostname IPv4 and IPv6 and proxy settings.
 - The live value of each record, and whether it is this network's address.
+- Sync one hostname, or all of them, without waiting for the next check.
 - Pause a hostname, or stop managing it, with an undo.
 - Filter by zone.
 - Records in your zones that cfdyn does not manage yet, on a page of their
@@ -37,7 +38,9 @@ Everything cfdyn does. The [README](../README.md) has the short version, and
 
 ## Updater
 
-- Start, stop, restart or recreate the updater, and follow its log.
+- Start, stop, restart or recreate the updater.
+- A list of its syncs, each opening on what it did with every record.
+- Its full log, with dates and times.
 
 ## Interface
 

@@ -7,12 +7,15 @@
  * versions every module, so an update is never served from a stale cache. */
 import "../ui/js/kit.js";
 import "./busy-forms.js";
+import "./times.js";
 import "./overview.js";
 import "./cloudflare.js";
+import "./sync.js";
 import "./updater.js";
 import { reopenHost } from "./host-form.js";
 import "./hostnames.js";
 import "./unmanaged.js";
+import "./syncs.js";
 import "./log.js";
 import "./options.js";
 import "./account.js";

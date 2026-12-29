@@ -5,7 +5,7 @@
 /* A grid, so a row without a chip or a value keeps its columns. */
 .host {
   display: grid; align-items: center; gap: 6px 16px;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 72px max-content 34px;
+  grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1.25fr) 72px max-content 34px;
   padding: 10px 6px; border-bottom: 1px solid var(--line); transition: background .12s;
 }
 @media (hover: hover) { .host:hover { background: var(--surface); } }
@@ -51,8 +51,8 @@
 .selectbar .spacer { flex: 1; }
 
 @container content (max-width: 700px) {
-  .host { grid-template-columns: minmax(0, 1fr) max-content 34px; }
-  .host-live { grid-column: 1 / -1; grid-row: 2; }
+  .host { grid-template-columns: 34px minmax(0, 1fr) max-content 34px; }
+  .host-live { grid-column: 2 / -1; grid-row: 2; }
   .host-proxy { display: none; }
   .pick { grid-template-columns: 16px minmax(0, 1fr) max-content; }
   .pick .pick-value { grid-column: 2 / -1; grid-row: 2; }

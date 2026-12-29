@@ -16,7 +16,6 @@ from flask import (
 )
 
 from . import auth, store
-from .monitor import monitor
 from .security import wants_json
 
 bp = Blueprint("main", __name__)
@@ -108,12 +107,6 @@ def overview():
     if request.args.get("partial"):
         return jsonify(html=render_template("partials/overview.html", **context))
     return render_template("overview.html", **context)
-
-
-@bp.post("/api/sample")
-@auth.login_required
-def api_sample():
-    return jsonify(monitor.sample())
 
 
 # --------------------------------------------------------------------------

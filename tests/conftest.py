@@ -17,6 +17,12 @@ RECORDS = [
 ]
 
 
+LOG = """2026-12-29T10:20:47.000000000Z 🌐 Detected IPv4 address: 203.0.113.7
+2026-12-29T10:20:48.000000000Z 🤷 The A records for home.example.com are already up to date
+2026-12-29T10:20:48.100000000Z ⏰ Checking the IP addresses in about 5m0s . . .
+"""
+
+
 class Container:
     """A running updater, as far as status() and config_drift() look."""
 
@@ -26,7 +32,7 @@ class Container:
         self.attrs = {"Config": {"Env": env}, "State": {"Status": "running", "Running": True}}
 
     def logs(self, **_):
-        return b"Checking the IP addresses\n"
+        return LOG.encode()
 
 
 def no_docker():

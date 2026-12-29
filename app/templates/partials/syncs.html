@@ -1,0 +1,42 @@
+{#- What the updater did, newest first, each row opening on the details.
+    Included by updater.html, and returned on its own so syncs.js can keep it
+    current. -#}
+{% from "partials/macros.html" import state %}
+{% if runs %}
+        <ul class="syncs">
+          {% for run in runs %}
+          <li><details class="sync" data-run="{{ run.ts }}">
+            <summary>
+              {{ icon("chevron-right", "sync-chev") }}
+              <time datetime="{{ run.ts | isotime }}" data-stamp>{{ run.ts | clock }}</time>
+              <span class="sync-what {{ 'is-changed' if run.records | selectattr('changed') | list }}">{{ state(run.summary, run.tone) }}</span>
+              {% if run.manual %}<span class="chip chip--muted">Manual</span>{% endif %}
+            </summary>
+            <div class="sync-body">
+              {% if run.problems %}
+              <ul class="sync-problems">{% for line in run.problems %}<li>{{ line }}</li>{% endfor %}</ul>
+              {% endif %}
+              {% if run.addresses %}
+              <p class="sync-address">{% for family, address in run.addresses.items() %}<span>{{ family }} <strong>{{ address }}</strong></span>{% endfor %}</p>
+              {% endif %}
+              {% if run.records %}
+              <ul class="sync-records">
+                {% for r in run.records %}
+                <li class="{{ 'is-changed' if r.changed }}"><span class="sync-name">{{ r.name }}</span><span class="sync-type">{{ r.type }}</span><span class="sync-outcome">{{ r.outcome }}</span></li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+              {% if run.other %}
+              <ul class="sync-other">{% for line in run.other %}<li>{{ line }}</li>{% endfor %}</ul>
+              {% endif %}
+            </div>
+          </details></li>
+          {% endfor %}
+        </ul>
+        {% if more %}<button class="btn btn--xs syncs-more" type="button" data-limit="{{ limit + step }}">Show older</button>{% endif %}
+{% else %}
+        <p class="hint">Nothing yet. Each check the updater makes is listed here.</p>
+{% endif %}
+{% if quiet %}
+        <p class="hint syncs-quiet">Quiet logging is on, so only changes and problems are listed.</p>
+{% endif %}

@@ -118,6 +118,11 @@ def _clock(value) -> str:
     return dt.datetime.fromtimestamp(seconds).strftime("%b %-d, %Y, %H:%M")
 
 
+def _isotime(value) -> str:
+    """For <time datetime>, which times.js shows in the reader's own zone."""
+    return dt.datetime.fromtimestamp(float(value), dt.timezone.utc).isoformat(timespec="seconds")
+
+
 def _shortid(value) -> str:
     text = str(value or "").rpartition(":")[2]
     return text[:12] if text else "—"
@@ -192,4 +197,5 @@ def init_app(app: Flask, version: str) -> None:
     app.add_template_global(js_preloads)
     app.add_template_filter(_timeago, "timeago")
     app.add_template_filter(_clock, "clock")
+    app.add_template_filter(_isotime, "isotime")
     app.add_template_filter(_shortid, "shortid")

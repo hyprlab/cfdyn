@@ -61,6 +61,11 @@ CREATE TABLE IF NOT EXISTS events (
     message TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS events_ts ON events (ts DESC);
+CREATE TABLE IF NOT EXISTS syncs (
+    id  INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts  REAL NOT NULL,
+    log TEXT NOT NULL
+);
 """
 
 
@@ -342,3 +347,20 @@ def recent_events(limit: int = 50) -> list[dict]:
         "SELECT ts, level, message FROM events ORDER BY ts DESC LIMIT ?", (limit,)
     ).fetchall()
     return [dict(r) for r in rows]
+
+
+# --------------------------------------------------------------------------
+# syncs asked for in the console, whose container is gone once it has finished
+# --------------------------------------------------------------------------
+
+def add_sync(log: str) -> None:
+    conn = connect()
+    with _write_lock:
+        conn.execute("INSERT INTO syncs (ts, log) VALUES (?, ?)", (time.time(), log))
+        conn.execute("DELETE FROM syncs WHERE id NOT IN (SELECT id FROM syncs ORDER BY id DESC LIMIT 50)")
+        conn.commit()
+
+
+def sync_logs() -> list[str]:
+    """Oldest first, each as Docker gave it, with timestamps."""
+    return [row["log"] for row in connect().execute("SELECT log FROM syncs ORDER BY id")]

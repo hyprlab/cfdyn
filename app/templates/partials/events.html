@@ -1,7 +1,7 @@
     {% if events %}
     <ul class="events">
       {% for e in events %}
-      <li class="{{ 'is-' ~ e.level if e.level != 'info' }}"><span>{{ e.message }}</span><time title="{{ e.ts | clock }}">{{ e.ts | timeago }}</time></li>
+      <li class="{{ 'is-' ~ e.level if e.level != 'info' }}"><span>{{ e.message }}</span><time datetime="{{ e.ts | isotime }}" title="{{ e.ts | clock }}">{{ e.ts | timeago }}</time></li>
       {% endfor %}
     </ul>
     {% else %}
