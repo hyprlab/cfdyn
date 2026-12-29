@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import time
-
 from flask import Blueprint, flash, jsonify, render_template, request
 
 from . import auth, cloudflare, ddns, schema, store
@@ -19,44 +17,36 @@ AUTO_SCAN_ZONE_LIMIT = 12
 
 # --------------------------------------------------------------------------
 # reading Cloudflare
+#
+# A page never waits for Cloudflare. It opens with what is on hand, however old,
+# and says so; its script then asks for the rest (reading.js).
 # --------------------------------------------------------------------------
 
-def _read_zones() -> tuple[str, list[dict]]:
-    token = store.get_token()
-    if not token:
-        return "", []
-    try:
-        return token, cloudflare.zone_cache.get(token)
-    except cloudflare.CloudflareError as exc:
-        flash(str(exc), "error")
-        return token, []
+def _managed_zone_ids() -> set[str]:
+    return {d["zone_id"] for d in store.list_domains() if d["zone_id"]}
 
 
-def _scan_zones(token: str, zones: list[dict], *, force: bool = False) -> tuple[dict, list[str]]:
-    """The A and AAAA records of each zone, by zone id, and the names of any
-    zones deliberately left unread."""
-    by_zone: dict[str, list[dict]] = {}
-    skipped: list[str] = []
-    managed_zone_ids = {d["zone_id"] for d in store.list_domains() if d["zone_id"]}
+def _wanted(zones: list[dict]) -> list[dict]:
+    """Zones holding something we manage, and the rest up to the limit."""
+    managed = _managed_zone_ids()
+    return [z for i, z in enumerate(zones) if z["id"] in managed or i < AUTO_SCAN_ZONE_LIMIT]
 
-    for index, zone in enumerate(zones):
-        zone_id = zone["id"]
-        # Zones holding something we manage are always read; the rest fill in up
-        # to the limit, or entirely when the user asked for a refresh.
-        wanted = force or zone_id in managed_zone_ids or index < AUTO_SCAN_ZONE_LIMIT
-        try:
-            if wanted:
-                records = cloudflare.record_cache.get(token, zone_id, force=force)
-            else:
-                records = cloudflare.record_cache.cached(zone_id)
-                if records is None:
-                    skipped.append(zone["name"])
-                    continue
-        except cloudflare.CloudflareError as exc:
-            flash(f"Couldn't read {zone['name']}: {exc}", "error")
-            continue
-        by_zone[zone_id] = records
-    return by_zone, skipped
+
+def _scanned() -> bool:
+    """Whether every zone a page view reads has been read lately."""
+    zones = cloudflare.zone_cache.cached()
+    return cloudflare.zone_cache.fresh() and all(cloudflare.record_cache.fresh(z["id"]) for z in _wanted(zones))
+
+
+def _errors(failed: dict[str, str]) -> list[str]:
+    names = {z["id"]: z["name"] for z in cloudflare.zone_cache.cached()}
+    names.update({d["zone_id"]: d["zone_name"] for d in store.list_domains() if d["zone_id"]})
+    return [f"Couldn't read {names.get(zone_id, 'a zone')}: {error}" for zone_id, error in failed.items()]
+
+
+def _read_at(zone_ids) -> float:
+    """When the oldest of these was read, 0 if one never was."""
+    return min((cloudflare.record_cache.read_at(zone_id) for zone_id in zone_ids), default=0.0)
 
 
 def _unmanaged(zones: list[dict], by_zone: dict[str, list[dict]]) -> list[dict]:
@@ -93,41 +83,87 @@ def unmanaged_count() -> int:
 # pages
 # --------------------------------------------------------------------------
 
+def detected() -> dict[str, str]:
+    """This network's address, by the type of record that holds it."""
+    sample = store.latest_sample() or {}
+    return {"A": sample.get("ip4", ""), "AAAA": sample.get("ip6", "")}
+
+
+def _live(domains: list[dict]) -> dict[int, dict[str, str] | None]:
+    """Each hostname's records as they were last read, None while they never were."""
+    cache = cloudflare.record_cache
+    live = {}
+    # For a hostname whose zone was never found.
+    everywhere = [r for z in cloudflare.zone_cache.cached() for r in cache.cached(z["id"]) or []]
+    for d in domains:
+        records = cache.cached(d["zone_id"]) if d["zone_id"] else everywhere
+        live[d["id"]] = None if records is None else {
+            r["type"]: r["content"] for r in records if r["name"] == d["name"]}
+    return live
+
+
+def live_html(domains: list[dict], now: dict[str, str]) -> dict[int, str]:
+    live = _live(domains)
+    return {d["id"]: render_template("partials/host_live.html", d=d, rec=live[d["id"]], detected=now)
+            for d in domains}
+
+
 @bp.get("/hostnames")
 @auth.login_required
 def index():
-    token, zones = _read_zones()
-    by_zone, _ = _scan_zones(token, zones)
-    live: dict[str, dict[str, str]] = {}
-    for records in by_zone.values():
-        for record in records:
-            live.setdefault(record["name"], {})[record["type"]] = record["content"]
-
     domains = store.list_domains()
     zone = request.args.get("zone", "")
-    if zone:
-        domains = [d for d in domains if d["zone_name"] == zone]
-    sample = store.latest_sample() or {}
+    zone_ids = _managed_zone_ids()
     return render_template(
         "hostnames.html",
-        domains=domains,
+        domains=[d for d in domains if d["zone_name"] == zone] if zone else domains,
         zone=zone,
-        live=live,
-        detected={"A": sample.get("ip4", ""), "AAAA": sample.get("ip6", "")},
+        live=_live(domains),
+        detected=detected(),
+        read_at=_read_at(zone_ids),
+        reading=store.has_token() and not all(map(cloudflare.record_cache.fresh, zone_ids)),
+        scanned=not store.has_token() or _scanned(),
     )
+
+
+@bp.get("/hostnames/live")
+@auth.login_required
+def live():
+    """What the list's rows were waiting for: only the zones they are in."""
+    failed = cloudflare.record_cache.read(store.get_token(), _managed_zone_ids())
+    return jsonify(hosts=live_html(store.list_domains(), detected()), errors=_errors(failed))
+
+
+def _unmanaged_page() -> dict:
+    zones = cloudflare.zone_cache.cached()
+    wanted = _wanted(zones)
+    return {
+        "available": _unmanaged_cached(),
+        "skipped_zones": [z["name"] for z in zones if z not in wanted and cloudflare.record_cache.cached(z["id"]) is None],
+        "read_at": _read_at(z["id"] for z in wanted),
+    }
 
 
 @bp.get("/hostnames/unmanaged")
 @auth.login_required
 def unmanaged():
-    token, zones = _read_zones()
-    by_zone, skipped = _scan_zones(token, zones)
-    return render_template(
-        "unmanaged.html",
-        available=_unmanaged(zones, by_zone),
-        skipped_zones=skipped,
-        last_sync=store.get_setting("cf_last_sync", 0),
-    )
+    return render_template("unmanaged.html", **_unmanaged_page(),
+                           reading=store.has_token() and not _scanned())
+
+
+@bp.get("/hostnames/unmanaged/list")
+@auth.login_required
+def unmanaged_list():
+    """The page's content, read now where it has to be."""
+    token, errors = store.get_token(), []
+    if token:
+        try:
+            zones = cloudflare.zone_cache.get(token)
+            errors = _errors(cloudflare.record_cache.read(token, [z["id"] for z in _wanted(zones)]))
+        except cloudflare.CloudflareError as exc:
+            errors = [str(exc)]
+    return jsonify(html=render_template("partials/unmanaged.html", **_unmanaged_page(), reading=False),
+                   unmanaged=unmanaged_count(), errors=errors)
 
 
 # --------------------------------------------------------------------------
@@ -268,14 +304,11 @@ def refresh():
     if not token:
         return {"error": "Add a Cloudflare API token first."}, 400
 
-    cloudflare.zone_cache.invalidate()
-    cloudflare.record_cache.invalidate()
     monitor.invalidate_records()
     try:
         zones = cloudflare.zone_cache.get(token, force=True)
     except cloudflare.CloudflareError as exc:
         return {"error": str(exc)}, 502
-    # A zone that can't be read is reported by a flash on the page that follows.
-    _scan_zones(token, zones, force=True)
-    store.set_setting("cf_last_sync", time.time())
+    for error in _errors(cloudflare.record_cache.read(token, [z["id"] for z in zones], force=True)):
+        flash(error, "error")  # on the page that follows
     return jsonify(zones=len(zones), unmanaged=unmanaged_count())

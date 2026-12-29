@@ -30,3 +30,12 @@
   {% endfor %}
 </div>
 {%- endmacro %}
+
+{# How current what Cloudflare holds is, and that it is being read just now
+   (reading.js, which reads from src). #}
+{% macro read_state(src, reading, read_at, then=None) -%}
+<p class="readstate" id="readstate" role="status" data-src="{{ src }}"{% if reading %} data-reading{% endif %}{% if then %} data-then="{{ then }}"{% endif %}>
+  {%- if reading %}<span class="spinner"></span>Reading your records from Cloudflare…
+  {%- elif read_at %}Records read {{ read_at | timeago }}{% endif -%}
+</p>
+{%- endmacro %}

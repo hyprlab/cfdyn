@@ -78,7 +78,7 @@ def test_a_hostname_that_is_gone(owner):
 
 
 def test_taking_on_records_as_they_are(owner):
-    page = owner.html("/hostnames/unmanaged")
+    page = owner.get("/hostnames/unmanaged/list").get_json()["html"]
     assert 'value="www.example.com"' in page and 'value="home.example.com"' not in page
     response = owner.post("/hostnames/import", {"names": ["www.example.com", "made.up"], "families": "match"})
     assert response.get_json() == {"added": 1}
@@ -87,7 +87,7 @@ def test_taking_on_records_as_they_are(owner):
 
 
 def test_taking_on_one_family(owner):
-    owner.html("/hostnames/unmanaged")
+    owner.get("/hostnames/unmanaged/list")
     owner.post("/hostnames/import", {"names": ["www.example.com"], "families": "ip6"})
     taken = domains()["www.example.com"]
     assert taken["use_ip6"] and not taken["use_ip4"]

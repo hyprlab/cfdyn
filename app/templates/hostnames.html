@@ -1,5 +1,5 @@
 {% extends "shell.html" %}
-{% from "partials/macros.html" import state %}
+{% from "partials/macros.html" import read_state %}
 {% block title %}{{ zone or "Hostnames" }} · {{ app_name }}{% endblock %}
 {% block heading %}Hostnames{% if zone %}<span class="title-chip">{{ zone }}</span>{% endif %}{% endblock %}
 {% block actions %}
@@ -7,13 +7,14 @@
 {% endblock %}
 {% block content %}
 {% if domains %}
-      <ul class="hosts">
+      {{ read_state(url_for("hostnames.live"), reading, read_at, None if scanned else url_for("hostnames.unmanaged_list")) }}
+      <ul class="hosts{{ ' is-reading' if reading }}">
         {% for d in domains %}
-        {% set rec = live.get(d.name, {}) %}
+        {% set rec = live[d.id] %}
         <li class="host {{ 'is-paused' if not d.enabled }}" data-host="{{ d.id }}" data-name="{{ d.name }}"
             data-families="{{ 'both' if d.use_ip4 and d.use_ip6 else 'ip4' if d.use_ip4 else 'ip6' }}"
             data-proxied="{{ '1' if d.proxied }}" data-enabled="{{ '1' if d.enabled }}">
-          <button class="iconbtn" type="button" data-sync aria-label="Sync {{ d.name }} now" title="Sync now">{{ icon("refresh") }}</button>
+          <button class="iconbtn" type="button" data-sync aria-label="Sync {{ d.name }} now" title="Sync now"{{ " disabled" if reading }}>{{ icon("refresh") }}</button>
           <button class="host-name" type="button" data-edit title="Edit {{ d.name }}">
             <span class="host-title">{{ d.name }}</span>
             <span class="host-zone">{{ d.zone_name or "Zone unknown" }}</span>

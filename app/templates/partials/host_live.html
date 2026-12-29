@@ -2,11 +2,11 @@
     address. Included by hostnames.html, and returned on its own after a sync. -#}
 {% macro live_value(type, value) %}
           {% set now = detected[type] %}
-          <span class="live {{ 'is-missing' if not value else 'is-behind' if now and value != now else 'is-current' if now }}">
+          <span class="live {{ 'is-unread' if rec is none else 'is-missing' if not value else 'is-behind' if now and value != now else 'is-current' if now }}">
             <span class="live-type">{{ type }}</span>
-            <span class="live-value">{{ value or "Not created yet" }}</span>
+            {% if rec is none %}<span class="unread"><span class="visually-hidden">Not read yet</span></span>{% else %}<span class="live-value">{{ value or "Not created yet" }}</span>{% endif %}
             {% if value and now and value != now %}<span class="visually-hidden">, not this network's address</span>{% endif %}
           </span>
 {% endmacro %}
-            {% if d.use_ip4 %}{{ live_value("A", rec.get("A")) }}{% endif %}
-            {% if d.use_ip6 %}{{ live_value("AAAA", rec.get("AAAA")) }}{% endif %}
+            {% if d.use_ip4 %}{{ live_value("A", rec.A if rec else "") }}{% endif %}
+            {% if d.use_ip6 %}{{ live_value("AAAA", rec.AAAA if rec else "") }}{% endif %}

@@ -21,7 +21,6 @@ html[data-theme="dark"] { --ok: #5CC98F; --warn: #E3A64F; }
   max-width: 1120px; padding: clamp(18px, 3vw, 34px) clamp(16px, 3.5vw, 36px) 60px;
 }
 .pane-intro { max-width: 68ch; margin-bottom: -8px; }
-.topbar-note { white-space: nowrap; }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; margin-bottom: 8px; }
 .section-head h2, .section-head h3 { font-size: 15px; font-weight: 700; letter-spacing: -0.015em; }
 .section-head .link { font-size: 13px; }
@@ -48,6 +47,16 @@ html[data-theme="dark"] { --ok: #5CC98F; --warn: #E3A64F; }
 .notice--warn strong { color: var(--warn); }
 .notice--bad { background: var(--danger-wash); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
 .notice--bad strong { color: var(--danger); }
+
+/* ---- Reading Cloudflare ---- */
+/* Always a line high, so nothing below it moves when the reading is done. */
+.readstate { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; min-height: 22px; margin-bottom: -16px; font-size: 13px; color: var(--muted); }
+.readstate.is-error { color: var(--danger); }
+/* What waits for it: greyed out, whether it is the last known or still empty. */
+.is-reading .host-live, #unmanaged.is-reading { opacity: .5; animation: reading 1.4s ease-in-out infinite alternate; }
+@keyframes reading { to { opacity: .28; } }
+.unread { display: block; align-self: center; width: min(130px, 80%); height: 10px; border-radius: 5px; background: var(--line-strong); }
+#unmanaged { display: flex; flex-direction: column; gap: 28px; }
 
 /* ---- Facts ---- */
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, max-content)); gap: 16px 40px; margin: 0; }
@@ -79,5 +88,4 @@ html[data-theme="dark"] { --ok: #5CC98F; --warn: #E3A64F; }
 .empty-text { max-width: 42ch; color: var(--muted); }
 .empty .btn { margin-top: 10px; }
 
-@container content (max-width: 560px) { .topbar-note { display: none; } }
 @container content (max-width: 440px) { .menubtn-label { display: none; } }

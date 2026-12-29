@@ -9,6 +9,7 @@ What changed in each cfdyn release. Versions follow
 - Each hostname has a sync button that syncs it alone and shows the result in its row.
 - Click anywhere in a hostname's row to edit it, not only its name.
 - The panel a hostname is edited in shows what recent syncs did with it.
+- *Hostnames* and *Not managed* open at once, with the values last read. They say when they are reading Cloudflare again, and grey out what has to wait for it. The reading itself takes a fraction of the time.
 - The updater's page lists each sync with its date and time. Open one to see the address it found and what it did with each record.
 - The updater's log has dates and times, and is folded away at the foot of its page.
 - *Restart* has moved into the updater's *Container* menu.

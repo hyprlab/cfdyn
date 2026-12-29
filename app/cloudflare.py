@@ -8,6 +8,8 @@ of zones instead of a blank text box, and show what a record currently holds.
 from __future__ import annotations
 
 import time
+from collections.abc import Iterable
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
 import requests
@@ -182,6 +184,9 @@ class ZoneCache:
             self._fetched_at = time.time()
         return self._zones
 
+    def fresh(self) -> bool:
+        return bool(self._zones) and time.time() - self._fetched_at <= self.ttl
+
     def cached(self) -> list[dict[str, str]]:
         """Whatever is on hand, without touching the network."""
         return self._zones
@@ -196,10 +201,13 @@ class RecordCache:
 
     Records change more often than zones (tracking them is the point of this
     tool), so this exists to keep page loads cheap, not to hide changes. Anything the
-    user can do to ask for fresh data forces a refetch.
+    user can do to ask for fresh data forces a refetch. The monitor reads the
+    managed zones every five minutes, a little more often than they go stale.
     """
 
-    def __init__(self, ttl: float = 300.0) -> None:
+    AT_ONCE = 6
+
+    def __init__(self, ttl: float = 420.0) -> None:
         self.ttl = ttl
         self._by_zone: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 
@@ -210,6 +218,26 @@ class RecordCache:
             self._by_zone[zone_id] = (time.time(), records)
             return records
         return entry[1]
+
+    def read(self, token: str, zone_ids: Iterable[str], force: bool = False) -> dict[str, str]:
+        """Have the records of these zones on hand, read several at a time.
+        Returns what went wrong, by zone; what was known of that zone stays."""
+        def one(zone_id: str) -> tuple[str, str]:
+            try:
+                self.get(token, zone_id, force=force)
+            except CloudflareError as exc:
+                return zone_id, str(exc)
+            return zone_id, ""
+
+        with ThreadPoolExecutor(max_workers=self.AT_ONCE) as pool:
+            return {zone_id: error for zone_id, error in pool.map(one, zone_ids) if error}
+
+    def fresh(self, zone_id: str) -> bool:
+        return time.time() - self.read_at(zone_id) <= self.ttl
+
+    def read_at(self, zone_id: str) -> float:
+        entry = self._by_zone.get(zone_id)
+        return entry[0] if entry else 0.0
 
     def cached(self, zone_id: str) -> list[dict[str, Any]] | None:
         """Whatever is on hand for this zone, without touching the network."""

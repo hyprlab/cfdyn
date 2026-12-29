@@ -11,7 +11,7 @@ import threading
 
 from flask import Blueprint, jsonify, render_template, request
 
-from . import auth, cloudflare, ddns, store, updater_log
+from . import auth, cloudflare, ddns, hostnames, store, updater_log
 from .monitor import monitor
 
 bp = Blueprint("sync", __name__)
@@ -63,18 +63,11 @@ def history() -> list[dict]:
     return sorted(runs + manual, key=lambda run: run["ts"], reverse=True)
 
 
-def _reread(zone_ids: set[str]) -> dict[str, dict[str, str]]:
-    """The records of these zones as they are after a sync, by hostname."""
+def _reread(zone_ids: set[str]) -> bool:
+    """Read these zones as they are after a sync. If that fails the sync itself
+    is done all the same, and the next page view reads them."""
     monitor.invalidate_records()
-    token = store.get_token()
-    live: dict[str, dict[str, str]] = {}
-    for zone_id in zone_ids:
-        try:
-            for record in cloudflare.record_cache.get(token, zone_id, force=True):
-                live.setdefault(record["name"], {})[record["type"]] = record["content"]
-        except cloudflare.CloudflareError:
-            continue  # the sync itself is done; the next page view reads it
-    return live
+    return not cloudflare.record_cache.read(store.get_token(), zone_ids, force=True)
 
 
 def _find(domain_id: int) -> dict | None:
@@ -111,15 +104,12 @@ def one(domain_id: int):
         run = _sync([domain], waf_lists=False)
     except ERRORS as exc:
         return {"error": str(exc)}, 502
-    live = _reread({domain["zone_id"]} - {""})
-    sample = store.latest_sample() or {}
-    detected = {"A": run["addresses"].get("IPv4") or sample.get("ip4", ""),
-                "AAAA": run["addresses"].get("IPv6") or sample.get("ip6", "")}
-    return jsonify(
-        message=run["summary"],
-        live=render_template("partials/host_live.html", d=domain, detected=detected,
-                             rec=live.get(domain["name"], {})) if live else None,
-    )
+    read = domain["zone_id"] and _reread({domain["zone_id"]})
+    detected = hostnames.detected()
+    for family, record_type in (("IPv4", "A"), ("IPv6", "AAAA")):
+        detected[record_type] = run["addresses"].get(family) or detected[record_type]
+    return jsonify(message=run["summary"],
+                   live=hostnames.live_html([domain], detected)[domain["id"]] if read else None)
 
 
 @bp.get("/hostnames/<int:domain_id>/syncs")

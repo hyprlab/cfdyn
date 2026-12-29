@@ -124,14 +124,14 @@ class Monitor:
         if not zone_ids:
             return False
         collected: dict[str, dict[str, str]] = {}
-        try:
-            for zone_id in zone_ids:
-                for record in cloudflare.list_records(token, zone_id):
-                    # A proxied record answers with Cloudflare's address, so its
-                    # content is the origin and still the right thing to compare.
-                    collected.setdefault(record["name"], {})[record["type"]] = record["content"]
-        except cloudflare.CloudflareError:
+        # Through the cache, so the pages have these at hand too.
+        if cloudflare.record_cache.read(token, zone_ids, force=True):
             return False
+        for zone_id in zone_ids:
+            for record in cloudflare.record_cache.cached(zone_id) or []:
+                # A proxied record answers with Cloudflare's address, so its
+                # content is the origin and still the right thing to compare.
+                collected.setdefault(record["name"], {})[record["type"]] = record["content"]
         with self._lock:
             self._records = collected
         return True

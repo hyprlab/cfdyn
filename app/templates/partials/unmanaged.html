@@ -1,0 +1,53 @@
+{#- The records not managed yet. Included by unmanaged.html, and returned on
+    its own once Cloudflare has been read (reading.js). -#}
+{% from "partials/macros.html" import busy_button, families, record_types %}
+{% if skipped_zones %}
+      <div class="notice" role="status">
+        <div class="notice-text">
+          <strong>{{ skipped_zones|length }} zone{{ "s" if skipped_zones|length != 1 }} not read yet</strong>
+          <p>{{ skipped_zones | join(", ") }}</p>
+        </div>
+        {{ busy_button("Read every zone", "Reading…", "", attrs={"data-reread": ""}, type="button") }}
+      </div>
+{% endif %}
+{% if reading and not available %}
+      <ul class="picks" aria-hidden="true">
+        {% for _ in range(6) %}<li class="pick"><span></span><span class="unread"></span><span class="unread"></span></li>{% endfor %}
+      </ul>
+{% elif available %}
+      <p class="hint pane-intro">These records are in Cloudflare and cfdyn leaves them alone. Choose the ones that should follow this network's address.</p>
+      <form id="import-form">
+        {% for group in available %}
+        <section class="zone" data-zone>
+          <div class="section-head">
+            <h2>{{ group.zone.name }}</h2>
+            <label class="check"><input type="checkbox" data-all><span>Select all</span></label>
+          </div>
+          <ul class="picks">
+            {% for r in group.records %}
+            <li><label class="pick">
+              <input type="checkbox" name="names" value="{{ r.name }}">
+              <span class="pick-name">{{ r.name }}</span>
+              <span class="pick-value">{{ r.content.values() | join(", ") }}</span>
+              <span class="pick-proxy">{% if r.proxied %}<span class="hint">Proxied</span>{% endif %}</span>
+              {{ record_types("A" in r.content, "AAAA" in r.content) }}
+            </label></li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endfor %}
+        <div class="selectbar" id="selectbar" hidden>
+          <span class="selectbar-label">Addresses</span>
+          {{ families(chosen="match", match=true) }}
+          <span class="spacer"></span>
+          <button class="btn btn--primary" type="submit"><span class="btn-label" id="import-label">Manage</span><span class="btn-busy" hidden>Saving…</span></button>
+        </div>
+      </form>
+{% else %}
+      <div class="empty">
+        {% with extra = "mark--xl" %}{% include "partials/mark.html" %}{% endwith %}
+        <h2 class="empty-title">Nothing left to manage</h2>
+        <p class="empty-text">Every A and AAAA record cfdyn has read is in the list of hostnames.</p>
+        {{ busy_button("Read Cloudflare again", "Reading…", "", attrs={"data-reread": ""}, type="button") }}
+      </div>
+{% endif %}

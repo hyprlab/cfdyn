@@ -15,6 +15,7 @@ import "./updater.js";
 import { reopenHost } from "./host-form.js";
 import "./hostnames.js";
 import "./unmanaged.js";
+import "./reading.js";
 import "./syncs.js";
 import "./log.js";
 import "./options.js";

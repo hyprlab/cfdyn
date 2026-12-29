@@ -12,7 +12,6 @@
 {{ menu_button() }}
       <h1 class="context-title">{% block heading %}{% endblock %}</h1>
       <div class="topbar-actions">
-        {% block note %}{% endblock %}
         <button class="iconbtn" type="button" data-reread aria-label="Read Cloudflare again" title="Read Cloudflare again">{{ icon("cloud-sync") }}</button>
         <button class="iconbtn" type="button" data-sync-all aria-label="Sync every hostname now" title="Sync now">{{ icon("refresh") }}</button>
 {% block actions %}{% endblock %}

@@ -3,7 +3,8 @@
 import { api, setBusy } from "../ui/js/api.js";
 import { toastError } from "../ui/js/toast.js";
 
-var form = document.getElementById("import-form");
+var pane = document.getElementById("unmanaged");
+var form = null;
 
 function boxes(within) { return Array.from(within.querySelectorAll('input[name="names"]')); }
 
@@ -19,7 +20,9 @@ function sync() {
   });
 }
 
-if (form) {
+function setUp() {
+  form = document.getElementById("import-form");
+  if (!form) return;
   form.addEventListener("change", function (e) {
     if (e.target.matches("[data-all]")) {
       boxes(e.target.closest("[data-zone]")).forEach(function (b) { b.checked = e.target.checked; });
@@ -40,3 +43,12 @@ if (form) {
   });
   sync();   // the browser may bring ticks back on a reload
 }
+
+// The list as it is once Cloudflare has been read (reading.js).
+export function showUnmanaged(html) {
+  if (!pane) return;
+  pane.innerHTML = html;
+  setUp();
+}
+
+setUp();
