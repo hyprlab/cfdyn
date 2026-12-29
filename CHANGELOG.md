@@ -5,6 +5,8 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+- cryptography, Flask and requests are updated to versions without known vulnerabilities. None of those reported affected how cfdyn uses them.
+
 ## [1.2.0] - 2026-12-28
 
 - The console has an account with a username and a password, instead of a password alone. After this update, sign in once more: choose a username and enter the password you already have.
