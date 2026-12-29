@@ -1,7 +1,7 @@
 /* What the updater did with the hostname open in the panel, kept current while
  * it is. */
 import { get } from "../ui/js/api.js";
-import { isPanelOpen } from "./panel.js";
+import { isPanelOpen } from "../ui/js/panel.js";
 import { localTimes } from "./times.js";
 
 var EVERY = 15000;
@@ -36,11 +36,11 @@ export function showSyncs(id) {
 }
 
 // After a sync of this hostname from its row.
-export function syncedHost(id) { if (id === shown && isPanelOpen()) load().catch(function () {}); }
+export function syncedHost(id) { if (id === shown && isPanelOpen("host-panel")) load().catch(function () {}); }
 
 if (pane) {
   setInterval(function () {
-    if (!shown || !isPanelOpen() || document.hidden || pane.contains(document.activeElement) || !getSelection().isCollapsed) return;
+    if (!shown || !isPanelOpen("host-panel") || document.hidden || pane.contains(document.activeElement) || !getSelection().isCollapsed) return;
     load().catch(function () {});
   }, EVERY);
   pane.addEventListener("click", function (e) {

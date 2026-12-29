@@ -1,14 +1,10 @@
 {#- The panel beside the page, with the one form for a new hostname and a
-    change to one (panel.js, host-form.js). -#}
+    change to one (ui/panel.html, host-form.js). -#}
 {% from "partials/macros.html" import busy_button, families %}
-  <aside class="panel" id="panel" aria-labelledby="host-heading" inert>
-    <div class="panel-grip" id="panel-grip" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the panel"></div>
-    <div class="panel-head">
-      <h2 class="panel-title" id="host-heading" tabindex="-1">New hostname</h2>
-      <button class="iconbtn" type="button" data-panel-close aria-label="Close" title="Close (Esc)">{{ icon("close") }}</button>
-    </div>
-    <form id="host-form" class="panel-form">
-      <div class="panel-body">
+{% from "ui/panel.html" import side_panel %}
+{% call side_panel("host-panel", "New hostname") %}
+    <form id="host-form">
+      <div class="sidepanel-body">
         <input type="hidden" name="id">
         <label class="field" data-new-only>
           <span class="field-label">Hostname</span>
@@ -33,9 +29,9 @@
           <div id="host-syncs"></div>
         </section>
       </div>
-      <div class="panel-foot">
+      <div class="sidepanel-foot">
         <p class="form-error" id="host-error" role="alert" hidden></p>
         {{ busy_button("Save", "Saving…", "btn--primary") }}
       </div>
     </form>
-  </aside>
+{% endcall %}

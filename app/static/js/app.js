@@ -2,8 +2,8 @@
  *
  * The UI kit (../ui/js/kit.js: theme, sidebar drawer, dialogs, settings
  * window, menus) sets up first, then cfdyn's own modules, each of which guards
- * on the elements it needs. restoreDialogs() runs last, once every dialog has
- * registered what it remembers across a reload. The import map in base.html
+ * on the elements it needs. restoreDialogs() runs last, once every dialog and the
+ * panel have registered what they remember. The import map in base.html
  * versions every module, so an update is never served from a stale cache. */
 import "../ui/js/kit.js";
 import "./busy-forms.js";
@@ -12,7 +12,7 @@ import "./overview.js";
 import "./cloudflare.js";
 import "./sync.js";
 import "./updater.js";
-import { reopenHost } from "./host-form.js";
+import "./host-form.js";
 import "./hostnames.js";
 import "./unmanaged.js";
 import "./reading.js";
@@ -26,5 +26,4 @@ import { restoreDialogs } from "../ui/js/restore.js";
 import { openLinked } from "./links.js";
 
 restoreDialogs();
-reopenHost();
 openLinked();

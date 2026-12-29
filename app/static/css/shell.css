@@ -12,10 +12,6 @@ html[data-theme="dark"] { --ok: #5CC98F; --warn: #E3A64F; }
 .auth-mark .mark { width: 88px; height: 88px; margin-left: -2px; }
 
 /* ---- The pane ---- */
-.shell { grid-template-columns: var(--sidebar-w) minmax(0, 1fr) auto; overflow-x: clip; }
-@media (max-width: 900px) { .shell { grid-template-columns: minmax(0, 1fr) auto; } }
-/* The page answers to its own width, which the panel changes, not the window's. */
-.content { container: content / inline-size; background: var(--bg); }
 .pane {
   display: flex; flex-direction: column; gap: 28px;
   max-width: 1120px; padding: clamp(18px, 3vw, 34px) clamp(16px, 3.5vw, 36px) 60px;
@@ -87,5 +83,3 @@ html[data-theme="dark"] { --ok: #5CC98F; --warn: #E3A64F; }
 .empty-title { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
 .empty-text { max-width: 42ch; color: var(--muted); }
 .empty .btn { margin-top: 10px; }
-
-@container content (max-width: 440px) { .menubtn-label { display: none; } }

@@ -1,34 +1,11 @@
-/* The panel on the right, where a hostname is added and edited. It stands
-   beside the page and never over it, so the list stays in view and in use. */
+/* What cfdyn adds to the kit's panel (ui/css/panel.css), where a hostname is
+   added and edited. */
 
-.panel {
-  --wide: var(--panel-w, 400px);
-  position: sticky; top: 0; z-index: 35; height: 100dvh; width: var(--wide); min-width: 0;
-  display: flex; flex-direction: column; background: var(--surface); border-left: 1px solid var(--line);
-}
-.panel[inert]:not(.is-closing) { display: none; }
-/* It takes its room as it comes and gives it back as it goes, so the page moves with it. */
-.panel.is-opening { animation: panel-in .28s cubic-bezier(.2, .8, .3, 1); }
-.panel.is-closing { animation: panel-out .24s cubic-bezier(.4, 0, .2, 1) both; }
-@keyframes panel-in { from { margin-right: calc(-1 * var(--wide)); } }
-@keyframes panel-out { to { margin-right: calc(-1 * var(--wide)); } }
-/* The room kept for the page's scrollbar is beside the panel, so it takes the panel's color. */
-html:has(.panel:not([inert])) { background: var(--surface); }
+.sidepanel { --sidepanel-start: 400px; --narrowest: 340px; }
+.sidepanel-body { gap: 20px; }
+.sidepanel-body .hint { display: block; margin-top: 6px; }
+.sidepanel-foot .btn { min-width: 84px; }
 
-/* Its left edge, dragged to make it wider (panel.js). */
-.panel-grip { position: absolute; inset: 0 auto 0 -4px; z-index: 2; width: 8px; cursor: col-resize; touch-action: none; }
-.panel-grip::after { content: ""; position: absolute; inset: 0 3px; transition: background .15s; }
-.panel-grip:hover::after, .panel-grip:focus-visible::after, html.is-widening .panel-grip::after { background: var(--accent); }
-.panel-grip:focus-visible { outline: none; }
-html.is-widening, html.is-widening * { cursor: col-resize !important; user-select: none; }
-
-/* Level with the topbar's rule beside it. */
-.panel-head { display: flex; align-items: center; gap: 9px; flex: none; height: var(--topbar-h); padding: 0 12px 0 20px; border-bottom: 1px solid var(--line); }
-.panel-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 720; letter-spacing: -0.018em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.panel-title:focus { outline: none; }
-.panel-form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.panel-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 20px; }
-.panel-body .hint { display: block; margin-top: 6px; }
 /* What the syncs did with the hostname. */
 .host-activity { padding-top: 18px; border-top: 1px solid var(--line); }
 .host-activity-title { margin-bottom: 6px; font-size: 13.5px; font-weight: 700; }
@@ -41,25 +18,3 @@ html.is-widening, html.is-widening * { cursor: col-resize !important; user-selec
 .host-sync-detail { grid-column: 2 / -1; color: var(--muted); overflow-wrap: anywhere; }
 .host-sync-detail .is-problem { color: var(--danger); }
 .host-activity .btn { margin-top: 12px; }
-.panel-foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex: none; padding: 12px 20px; border-top: 1px solid var(--line); }
-.panel-foot .form-error { flex: 1; margin: 0; }
-.panel-foot .btn { flex: none; min-width: 84px; }
-
-/* Beside the sidebar too, too little of the page would be left: it lies over
-   the page's edge, until the window is narrow enough to fold the sidebar. */
-@media (min-width: 901px) and (max-width: 1040px) {
-  .panel { position: fixed; inset: 0 0 0 auto; width: 400px; box-shadow: var(--shadow-2); }
-  .panel.is-opening { animation-name: panel-over; }
-  .panel.is-closing { animation-name: panel-off; }
-  .panel-grip { display: none; }
-}
-/* A phone has room for one thing at a time, so there it covers the page. */
-@media (max-width: 760px) {
-  .panel { position: fixed; inset: 0; z-index: 46; width: 100%; border-left: 0; padding-bottom: env(safe-area-inset-bottom); }
-  .panel.is-opening { animation-name: panel-over; }
-  .panel.is-closing { animation-name: panel-off; }
-  .panel-grip { display: none; }
-  html:has(.panel:not([inert])) { overflow: hidden; }
-}
-@keyframes panel-over { from { transform: translateX(100%); } }
-@keyframes panel-off { to { transform: translateX(100%); } }
