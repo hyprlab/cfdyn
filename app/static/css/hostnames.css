@@ -1,4 +1,4 @@
-/* The hostnames list, its form, and the records not managed yet. */
+/* The hostnames list, and the records not managed yet. */
 
 .hosts, .picks { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 
@@ -9,6 +9,8 @@
   padding: 10px 6px; border-bottom: 1px solid var(--line); transition: background .12s;
 }
 @media (hover: hover) { .host:hover { background: var(--surface); } }
+/* The one open in the panel. */
+.host.is-open { background: var(--selected); }
 .host-name { display: flex; flex-direction: column; min-width: 0; padding: 2px 0; text-align: left; line-height: 1.35; }
 .host-title { font-size: 14.5px; font-weight: 640; letter-spacing: -0.011em; overflow-wrap: anywhere; }
 @media (hover: hover) { .host-name:hover .host-title { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; } }
@@ -22,9 +24,6 @@
 .live.is-missing .live-value { color: var(--faint); }
 .host.is-paused :is(.host-title, .live .live-value) { color: var(--faint); font-weight: 500; }
 .hosts-foot { margin-top: -14px; }
-
-.host-form { gap: 20px; }
-.host-form .hint { display: block; margin-top: 6px; }
 
 /* ---- Not managed ---- */
 #import-form { display: flex; flex-direction: column; gap: 28px; }
@@ -51,7 +50,7 @@
 .selectbar-label { font-size: 13px; font-weight: 600; }
 .selectbar .spacer { flex: 1; }
 
-@media (max-width: 760px) {
+@container content (max-width: 700px) {
   .host { grid-template-columns: minmax(0, 1fr) max-content 34px; }
   .host-live { grid-column: 1 / -1; grid-row: 2; }
   .host-proxy { display: none; }

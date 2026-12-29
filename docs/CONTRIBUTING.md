@@ -53,8 +53,9 @@ copied file was edited.
 
 - Use the kit's classes and variables before writing a style. `app/static/css/`
   holds only what the kit has nothing for, and never sets a color of the kit.
-- Content belongs in the page. A form opens in a panel at the side, and
-  Settings is the only window.
+- Content belongs in the page. A form opens in the panel beside it, which
+  takes its room from the page and covers it only when there is none. Settings is the
+  only window.
 - An action that can be undone is done at once and offers Undo. Only one that
   can't be is asked about first.
 - A setting is a title and at most one short sentence, 60 characters each.

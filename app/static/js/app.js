@@ -10,7 +10,7 @@ import "./busy-forms.js";
 import "./overview.js";
 import "./cloudflare.js";
 import "./updater.js";
-import "./host-form.js";
+import { reopenHost } from "./host-form.js";
 import "./hostnames.js";
 import "./unmanaged.js";
 import "./log.js";
@@ -21,4 +21,5 @@ import { restoreDialogs } from "../ui/js/restore.js";
 import { openLinked } from "./links.js";
 
 restoreDialogs();
+reopenHost();
 openLinked();

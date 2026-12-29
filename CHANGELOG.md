@@ -11,7 +11,7 @@ What changed in each cfdyn release. Versions follow
 - Records that cfdyn doesn't manage have a page of their own, *Not managed*. The hostnames can be filtered by zone from the sidebar.
 - Records taken on from Cloudflare keep the proxy setting they have there.
 - Removing a hostname takes effect at once and can be undone, instead of asking first.
-- A hostname is added and edited in a panel beside the list. Press N to add one from any page.
+- A hostname is added and edited in a panel that slides in beside the page, which stays in use. Drag its edge to make it wider. Press N to add one from any page.
 - Stopping the updater asks first when *Delete records on stop* is on, because the hostnames stop resolving.
 - Every request that changes something now needs a token that only the console's own pages have, on top of the sign-in cookie.
 - The console needs JavaScript once you are signed in. Signing in and setup work without it.

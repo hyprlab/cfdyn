@@ -3,7 +3,7 @@
 {% block title %}{{ zone or "Hostnames" }} · {{ app_name }}{% endblock %}
 {% block heading %}Hostnames{% if zone %}<span class="title-chip">{{ zone }}</span>{% endif %}{% endblock %}
 {% block actions %}
-        <button class="iconbtn" type="button" data-open="host-modal" aria-label="New hostname" title="New hostname (n)">{{ icon("plus") }}</button>
+        <button class="iconbtn" type="button" data-new-host aria-label="New hostname" title="New hostname (n)">{{ icon("plus") }}</button>
 {% endblock %}
 {% macro live_value(type, value) %}
           {% set now = detected[type] %}
@@ -45,7 +45,7 @@
         {% with extra = "mark--xl" %}{% include "partials/mark.html" %}{% endwith %}
         <h2 class="empty-title">No hostnames{{ " in " ~ zone if zone }}</h2>
         <p class="empty-text">Add the hostnames that should follow this network's address.</p>
-        <button class="btn btn--primary" type="button" data-open="host-modal">New hostname</button>
+        <button class="btn btn--primary" type="button" data-new-host>New hostname</button>
       </div>
 {% endif %}
 {% endblock %}

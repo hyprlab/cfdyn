@@ -12,8 +12,8 @@
   <p class="readout-ip6 {{ 'is-none' if not sample.ip6 }}">{{ sample.ip6 or "No IPv6 address" }}</p>
 </section>
 
-<section class="panel" aria-label="Sync history">
-  <div class="panel-head">
+<section class="history" aria-label="Sync history">
+  <div class="history-head">
     <h2 class="setting-label">Sync history</h2>
     <span class="hint">One bar a minute</span>
   </div>
@@ -59,7 +59,7 @@
     </ul>
     {% else %}
     <p class="hint">No hostnames yet. Add the ones that should follow this network's address.</p>
-    <button class="btn" type="button" data-open="host-modal">{{ icon("plus") }}New hostname</button>
+    <button class="btn" type="button" data-new-host>{{ icon("plus") }}New hostname</button>
     {% endif %}
   </section>
 

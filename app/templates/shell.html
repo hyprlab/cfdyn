@@ -1,5 +1,5 @@
-{# Every signed-in page: the sidebar, the topbar, the content pane, and the
-   two things that open over it, the hostname form and the settings window. #}
+{# Every signed-in page: the sidebar, the topbar, the content pane, the panel
+   a hostname is written in beside it, and the settings window over it all. #}
 {% extends "base.html" %}
 {% block body %}
 {% from "ui/sidebar.html" import menu_button with context %}
@@ -22,9 +22,10 @@
 {% block content %}{% endblock %}
     </div>
   </main>
-</div>
 
 {% include "partials/host_form.html" %}
+</div>
+
 {% include "partials/settings.html" %}
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 {% endblock %}

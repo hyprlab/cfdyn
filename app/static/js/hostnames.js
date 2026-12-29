@@ -1,7 +1,7 @@
 /* The hostnames list: open one, pause it, or stop managing it. */
 import { api } from "../ui/js/api.js";
 import { reloadWith, toast, toastError } from "../ui/js/toast.js";
-import { editHost } from "./host-form.js";
+import { editHost, hostEnabled, hostRemoved } from "./host-form.js";
 import { saved } from "./updater.js";
 
 export function editRow(row) {
@@ -13,6 +13,7 @@ function setEnabled(row, on) {
   row.classList.toggle("is-paused", !on);
   row.dataset.enabled = on ? "1" : "";
   row.querySelector("[data-enable]").checked = on;
+  hostEnabled(row.dataset.host, on);
 }
 
 function undo(removed) {
@@ -22,6 +23,7 @@ function undo(removed) {
 function remove(row) {
   row.hidden = true;
   api("/hostnames/" + row.dataset.host + "/delete").then(function (data) {
+    hostRemoved(row.dataset.host);
     saved(data.apply);
     toast("No longer managing " + data.removed.name, "Undo", function () { undo(data.removed); });
   }).catch(function (err) {

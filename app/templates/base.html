@@ -11,7 +11,7 @@
   <link rel="icon" href="{{ static_url('favicon.ico') }}" sizes="any">
   <link rel="apple-touch-icon" href="{{ static_url('apple-touch-icon.png') }}">
   {{ stylesheets() }}
-  {% for sheet in ("shell", "overview", "hostnames", "updater", "settings", "setup") %}
+  {% for sheet in ("shell", "panel", "overview", "hostnames", "updater", "settings", "setup") %}
   <link rel="stylesheet" href="{{ static_url('css/' ~ sheet ~ '.css') }}">
   {% endfor %}
   {{ theme_script() }}

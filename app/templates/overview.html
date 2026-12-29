@@ -3,7 +3,7 @@
 {% block heading %}Overview{% endblock %}
 {% block actions %}
         <button class="iconbtn" type="button" data-check aria-label="Check the address now" title="Check the address now">{{ icon("refresh") }}</button>
-        <button class="iconbtn" type="button" data-open="host-modal" aria-label="New hostname" title="New hostname (n)">{{ icon("plus") }}</button>
+        <button class="iconbtn" type="button" data-new-host aria-label="New hostname" title="New hostname (n)">{{ icon("plus") }}</button>
 {% endblock %}
 {% block content %}
       <div id="overview" data-src="{{ url_for('main.overview', partial=1) }}">
