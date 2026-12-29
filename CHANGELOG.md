@@ -5,6 +5,8 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+## [1.2.2] - 2026-12-29
+
 - Sign out asks first, just above your name in the sidebar.
 
 ## [1.2.1] - 2026-12-28
