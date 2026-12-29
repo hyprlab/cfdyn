@@ -5,6 +5,8 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+## [1.4.0] - 2026-12-29
+
 - The panel a hostname is edited in stays open, with what is typed in it, as you go from page to page.
 - The panel takes its room from the page in every window wide enough for both. It lies over the page only on a phone.
 
