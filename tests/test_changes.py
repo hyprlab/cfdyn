@@ -132,14 +132,6 @@ def test_a_new_network_mode_needs_applying(running):
     assert running.post("/settings", {"ddns_network_mode": "bridge"}).get_json()["apply"] is True
 
 
-def test_changing_the_password(owner):
-    wrong = owner.post("/settings/password", {"current": "nope", "new": "long enough now"})
-    assert wrong.status_code == 400
-    short = owner.post("/settings/password", {"current": "correct horse", "new": "short"})
-    assert "10 characters" in short.get_json()["error"]
-    assert owner.post("/settings/password", {"current": "correct horse", "new": "long enough now"}).status_code == 200
-
-
 def test_replacing_the_token(owner):
     assert owner.post("/settings/token", {"token": " new-token-9999 "}).get_json()["hint"].endswith("9999")
     assert store.get_token() == "new-token-9999"

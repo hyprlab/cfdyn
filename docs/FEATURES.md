@@ -5,7 +5,7 @@ Everything cfdyn does. The [README](../README.md) has the short version, and
 
 ## Setup wizard
 
-- Five steps: password, API token, hostnames, schedule, review.
+- Five steps: account, API token, hostnames, schedule, review.
 - The token is checked against Cloudflare before it is saved.
 - Hostnames are picked from the records in your zones, or typed in.
 
@@ -31,8 +31,9 @@ Everything cfdyn does. The [README](../README.md) has the short version, and
   configuration.
 - The generated configuration as a compose file, to read or copy.
 
-- Replace the Cloudflare token, change the console password and switch the
-  updater between host and bridge networking.
+- One account with a username, a password, a name and a picture.
+- Replace the Cloudflare token and switch the updater between host and bridge
+  networking.
 
 ## Updater
 

@@ -35,6 +35,7 @@ the local container, to try a change the way it runs in production.
 | `app/monitor.py` | Background sampler for the sync history |
 | `app/views.py` | Signing in, the overview and the error pages |
 | `app/setup.py`, `app/hostnames.py`, `app/updater.py`, `app/settings.py` | The routes of the wizard, of each page and of the settings window |
+| `app/auth.py`, `app/account.py`, `app/avatars.py` | The one account: signing in, its settings and its picture |
 | `app/security.py` | The CSRF token and the response headers |
 | `app/templating.py`, `app/icons.py` | What every template can use |
 | `app/__init__.py` | App factory, and `__version__`, the only place the version is written |

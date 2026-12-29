@@ -29,7 +29,7 @@ project.
 
 ## Features
 
-- A setup wizard in five steps: password, API token, hostnames, schedule and
+- A setup wizard in five steps: account, API token, hostnames, schedule and
   review.
 - The token is checked against Cloudflare before it is saved, and hostnames
   are picked from the records in your zones.

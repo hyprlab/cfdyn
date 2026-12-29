@@ -5,8 +5,11 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+- The console has an account with a username and a password, instead of a password alone. After this update, sign in once more: choose a username and enter the password you already have.
+- Settings > Account has your name, picture, username and password. The name and picture are shown in the sidebar.
+- Changing the password signs out every other browser.
 - The console has a new interface, shared with Hyprlab's other apps, with a light and a dark theme. It follows the system unless you choose one under Settings > Appearance.
-- Settings is a window that opens over any page and saves each option as you change it. The password, the API token, the container options and the generated configuration are sections of it.
+- Settings is a window that opens over any page and saves each option as you change it. The account, the API token, the container options and the generated configuration are sections of it.
 - A saved change says that the updater isn't running with it yet and offers to apply it.
 - Records that cfdyn doesn't manage have a page of their own, *Not managed*. The hostnames can be filtered by zone from the sidebar.
 - Records taken on from Cloudflare keep the proxy setting they have there.

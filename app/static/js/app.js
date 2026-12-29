@@ -15,6 +15,7 @@ import "./hostnames.js";
 import "./unmanaged.js";
 import "./log.js";
 import "./options.js";
+import "./account.js";
 import "./access.js";
 import "./configuration.js";
 import { restoreDialogs } from "../ui/js/restore.js";

@@ -1,4 +1,17 @@
 {% from "partials/macros.html" import busy_button %}
+{% from "ui/avatar.html" import avatar_picker %}
+      <p class="setting-label">Profile</p>
+      {{ avatar_picker(current_user, url_for("avatars.save"), url_for("avatars.remove")) }}
+      <div class="stack" id="profile">
+        <label class="field field--narrow"><span class="field-label">Name</span>
+          <input name="name" maxlength="120" placeholder="Your name" autocomplete="name" value="{{ current_user.name }}"></label>
+        <label class="field field--narrow"><span class="field-label">Username</span>
+          <input name="username" maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false" value="{{ current_user.username }}">
+          <span class="hint">What you sign in with.</span></label>
+        <p class="form-error" role="alert" hidden></p>
+      </div>
+
+      <p class="setting-label setting-label--spaced">Change password</p>
       <form id="password-form" class="stack">
         <label class="field"><span class="field-label">Current password</span>
           <input type="password" name="current" autocomplete="current-password" required></label>
@@ -8,3 +21,4 @@
         <p class="form-error" role="alert" hidden></p>
         {{ busy_button("Change password", "Saving…", "btn--primary") }}
       </form>
+      <p class="hint account-meta">Account created {{ current_user.created_at | clock }}</p>

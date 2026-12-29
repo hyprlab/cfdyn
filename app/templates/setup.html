@@ -24,12 +24,14 @@
     {% include "partials/flashes.html" %}
 
     <section class="wiz-step is-active">
-    {% if step == "password" %}
-      <h2 class="wiz-title">Choose a password</h2>
-      <p class="wiz-text">This console can change what is written to your DNS, so it asks for a password every time.</p>
+    {% if step == "account" %}
+      <h2 class="wiz-title">Create your account</h2>
+      <p class="wiz-text">This console can change what is written to your DNS, so it asks you to sign in.</p>
       {{ begin() }}
+        <label class="field"><span class="field-label">Username</span>
+          <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" value="{{ draft.username }}" required autofocus></label>
         <label class="field"><span class="field-label">Password</span>
-          <input name="password" type="password" autocomplete="new-password" minlength="10" required autofocus>
+          <input name="password" type="password" autocomplete="new-password" minlength="10" required>
           <span class="hint">At least 10 characters.</span></label>
         <label class="field"><span class="field-label">Confirm password</span>
           <input name="confirm" type="password" autocomplete="new-password" minlength="10" required></label>

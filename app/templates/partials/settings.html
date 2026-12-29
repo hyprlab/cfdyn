@@ -7,7 +7,7 @@
 {% for id, title, _note in option_groups %}{% set ns.options = ns.options + [(id, title, "Updater", group_icons[id])] %}{% endfor %}
 {{ settings_window([
   ("appearance", "Appearance", "Console", "sun"),
-  ("account", "Password", "Console", "account"),
+  ("account", "Account", "Console", "account"),
   ("token", "API token", "Console", "key"),
 ] + ns.options + [
   ("container", "Container", "Updater", "box"),

@@ -11,9 +11,9 @@ from collections import Counter
 from functools import lru_cache
 from pathlib import Path
 
-from flask import Flask, current_app, g, request, url_for
+from flask import Flask, current_app, g, url_for
 
-from . import auth, cloudflare, ddns, icons, schema, store
+from . import account, auth, cloudflare, ddns, icons, schema, store
 from .security import csrf_token
 
 APP_NAME = "cfdyn"
@@ -127,12 +127,6 @@ def _shortid(value) -> str:
 # the shell
 # --------------------------------------------------------------------------
 
-def _current_user() -> dict:
-    """The UI kit's account card, for a console with one password and no
-    accounts: the address says which console this is."""
-    return {"display_name": "Console", "name": "Console", "username": request.host}
-
-
 def _shell() -> dict:
     """What the sidebar and the notices show on every page, read once per
     request from the database and the updater's container, never Cloudflare."""
@@ -181,7 +175,7 @@ def init_app(app: Flask, version: str) -> None:
             "upstream_url": UPSTREAM_URL,
             "csrf_token": csrf_token,
             "authenticated": auth.is_authenticated(),
-            "current_user": _current_user(),
+            "current_user": account.current_user(),
             "theme": store.get_setting("theme", "system"),
             "themes": THEMES,
             "option_groups": schema.GROUPS,

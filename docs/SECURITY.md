@@ -29,8 +29,9 @@ and don't run cfdyn.
 
 ## The console
 
-- Locked by a password from the first visit, hashed with scrypt, with a
-  lockout after repeated failures.
+- Locked by a username and password from the first visit. The password is
+  hashed with scrypt, and repeated failures lock the sign-in for five minutes.
+- Changing the password ends every other session.
 - Every request that changes something carries a token that only the console's
   own pages have, so another site can't act through your browser.
 - There is no TLS and there is one account. Keep the console on your LAN or a

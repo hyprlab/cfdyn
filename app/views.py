@@ -67,12 +67,15 @@ def login():
         remaining = auth.lockout_remaining()
         if remaining:
             flash(f"Too many attempts. Try again in {remaining // 60 + 1} minutes.", "error")
-        elif auth.verify(request.form.get("password", "")):
-            auth.login()
-            return redirect(_local_path(request.args.get("next")) or url_for("main.overview"))
         else:
-            flash("That password doesn't match.", "error")
-    return render_template("login.html")
+            try:
+                if auth.verify(request.form.get("username", ""), request.form.get("password", "")):
+                    auth.login()
+                    return redirect(_local_path(request.args.get("next")) or url_for("main.overview"))
+                flash("That username or password is wrong.", "error")
+            except ValueError as exc:
+                flash(str(exc), "error")
+    return render_template("login.html", choosing=not auth.username())
 
 
 @bp.post("/logout")

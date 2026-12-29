@@ -1,4 +1,4 @@
-/* Settings: the console's password and the Cloudflare API token. */
+/* Settings: the account's password and the Cloudflare API token. */
 import { api, setBusy } from "../ui/js/api.js";
 import { formError } from "../ui/js/dom.js";
 import { toast } from "../ui/js/toast.js";
@@ -21,7 +21,7 @@ function onSave(id, url, done) {
   });
 }
 
-onSave("password-form", "/settings/password", function () { toast("Password changed"); });
+onSave("password-form", "/account/password", function () { toast("Password changed; other browsers are signed out"); });
 
 onSave("token-form", "/settings/token", function (data) {
   document.getElementById("token-hint").textContent = data.hint;

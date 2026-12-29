@@ -1,5 +1,5 @@
 """What the settings window saves: the updater's options, the console's own
-preferences, the password and the API token."""
+preferences and the API token."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def index():
 @bp.get("/account")
 @auth.login_required
 def account():
-    return redirect(url_for("main.overview", _anchor="settings-token"))
+    return redirect(url_for("main.overview", _anchor="settings-account"))
 
 
 @bp.post("/settings")
@@ -62,20 +62,6 @@ def save():
         return jsonify(values={})  # the console's own; nothing for the updater
     apply = ddns.needs_applying() or (mode_changed and ddns.status()["exists"])
     return jsonify(values=options, apply=apply)
-
-
-@bp.post("/settings/password")
-@auth.login_required
-def password():
-    data = request.get_json(silent=True) or {}
-    remaining = auth.lockout_remaining()
-    if remaining:
-        return {"error": f"Too many attempts. Try again in {remaining // 60 + 1} minutes."}, 429
-    try:
-        auth.change_password(str(data.get("current", "")), str(data.get("new", "")))
-    except ValueError as exc:
-        return {"error": str(exc)}, 400
-    return jsonify(ok=True)
 
 
 @bp.post("/settings/token")

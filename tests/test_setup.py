@@ -2,17 +2,18 @@
 
 from app import auth, ddns, store
 
+ACCOUNT = {"username": "Jo", "password": "correct horse", "confirm": "correct horse"}
+
 
 def test_the_whole_wizard(visitor, monkeypatch):
     applied = []
     monkeypatch.setattr(ddns, "apply_config", lambda pull=False: applied.append(pull))
 
     assert visitor.get("/").headers["Location"] == "/setup"
-    # No step can be reached before there is a password.
-    assert "Choose a password" in visitor.html("/setup?step=review")
-    first = {"password": "correct horse", "confirm": "correct horse"}
-    assert visitor.form("/setup", **first).headers["Location"] == "/setup?step=token"
-    assert auth.is_configured()
+    # No step can be reached before there is an account.
+    assert "Create your account" in visitor.html("/setup?step=review")
+    assert visitor.form("/setup", **ACCOUNT).headers["Location"] == "/setup?step=token"
+    assert auth.is_configured() and auth.username() == "jo"
 
     assert visitor.form("/setup?step=token", token="a-token").headers["Location"] == "/setup?step=hostnames"
     page = visitor.html("/setup?step=hostnames")
@@ -33,9 +34,10 @@ def test_the_whole_wizard(visitor, monkeypatch):
 
 
 def test_passwords_that_differ(visitor):
-    visitor.form("/setup", password="correct horse", confirm="correct house")
+    visitor.form("/setup", **{**ACCOUNT, "confirm": "correct house"})
     # flash() is read by the next page.
-    assert "match" in visitor.html("/setup")
+    page = visitor.html("/setup")
+    assert "match" in page and 'value="Jo"' in page
     assert not auth.is_configured()
 
 
@@ -51,5 +53,17 @@ def test_sign_in_goes_only_to_this_site(owner, app):
         from conftest import Browser
         browser = Browser(client)
         response = client.post("/login", query_string={"next": target},
-                               data={"_csrf": browser.token("/login"), "password": "correct horse"})
+                               data={"_csrf": browser.token("/login"), "username": "jo", "password": "correct horse"})
         assert response.headers["Location"] == lands
+
+
+def test_a_username_that_is_refused(visitor):
+    visitor.form("/setup", **{**ACCOUNT, "username": "two words"})
+    assert "in the username" in visitor.html("/setup")
+    assert not auth.is_configured()
+
+
+def test_only_the_first_account_is_kept(visitor):
+    assert auth.create_account("jo", "correct horse")
+    assert not auth.create_account("eve", "another password")
+    assert auth.username() == "jo"

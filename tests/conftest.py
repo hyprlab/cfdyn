@@ -7,6 +7,7 @@ import pytest
 
 from app import cloudflare, ddns, monitor, store
 
+USERNAME = "jo"
 PASSWORD = "correct horse"
 ZONES = [{"id": "z1", "name": "example.com", "status": "active"}]
 RECORDS = [
@@ -93,11 +94,11 @@ def owner(app, visitor):
     """Signed in to a console that has been set up, with one hostname."""
     from app import auth
 
-    auth.set_first_password(PASSWORD)
+    auth.create_account(USERNAME, PASSWORD)
     store.set_token("a-cloudflare-token")
     store.set_setting("setup_complete", True)
     store.add_domain("home.example.com", zone_name="example.com", zone_id="z1", use_ip6=False)
-    assert visitor.form("/login", password=PASSWORD).status_code == 302
+    assert visitor.form("/login", username=USERNAME, password=PASSWORD).status_code == 302
     return visitor
 
 

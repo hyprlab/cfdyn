@@ -59,7 +59,7 @@ def test_the_overview_alone_for_the_scripts(owner):
     assert "Sync history" in html and "<html" not in html
 
 
-@pytest.mark.parametrize("url, section", [("/settings", "#settings"), ("/account", "#settings-token")])
+@pytest.mark.parametrize("url, section", [("/settings", "#settings"), ("/account", "#settings-account")])
 def test_the_old_settings_pages_lead_to_the_window(owner, url, section):
     assert owner.get(url).headers["Location"] == "/" + section
 

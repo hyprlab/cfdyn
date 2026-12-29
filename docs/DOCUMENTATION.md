@@ -8,9 +8,10 @@ Setting up, using and configuring cfdyn. Installing is in the
 The wizard has five steps. Nothing is sent to Cloudflare or Docker until the
 last one.
 
-1. **Password.** The console can change what the updater writes to your DNS,
-   so it asks for a password first: ten characters at least, hashed with
-   scrypt, with a five-minute lockout after eight failed attempts.
+1. **Account.** The console can change what the updater writes to your DNS,
+   so it asks for a username and a password first. The password has ten
+   characters at least and is hashed with scrypt; eight failed attempts lock
+   the sign-in for five minutes.
 2. **Token.** Paste a Cloudflare API token (see
    [below](#creating-the-cloudflare-api-token)). cfdyn checks it against
    Cloudflare at once and says how many zones it can edit, so a mistyped token
@@ -66,7 +67,9 @@ removes it.
 **Settings.** The gear at the foot of the sidebar opens it over any page. Each
 option saves as you change it.
 
-- *Appearance*, *Password* and *API token* belong to the console.
+- *Appearance*, *Account* and *API token* belong to the console. *Account* has
+  your name, picture, username and password; changing the password signs out
+  every other browser.
 - *Address detection* to *Logging* hold every option the updater supports,
   with rarely needed ones behind *Advanced*.
 - *Container* has the daily update check, automatic installs, and the choice
@@ -173,8 +176,9 @@ apply it.
 firewall (`sudo ufw status`). Ports published by Docker usually bypass ufw,
 but restrictive setups differ.
 
-**Forgotten console password.** Remove the password from the database and
-restart; setup starts again, and the token and hostnames are kept:
+**Forgotten username or password.** Remove the password from the database and
+restart; setup starts again with a new account, and the token and hostnames
+are kept:
 
 ```sh
 docker exec cfdyn python -c "

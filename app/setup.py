@@ -1,4 +1,4 @@
-"""The first-run wizard: password, API token, hostnames, schedule, review.
+"""The first-run wizard: account, API token, hostnames, schedule, review.
 It works without scripts, one posted form per step."""
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from .monitor import monitor
 
 bp = Blueprint("setup", __name__)
 
-SETUP_STEPS = ("password", "token", "hostnames", "schedule", "review")
+SETUP_STEPS = ("account", "token", "hostnames", "schedule", "review")
 
 
 def _draft() -> dict:
@@ -37,20 +37,20 @@ def index():
     if store.get_setting("setup_complete", False) and not auth.is_authenticated():
         return redirect(url_for("main.login"))
 
-    step = request.args.get("step", "password")
+    step = request.args.get("step", "account")
     if step not in SETUP_STEPS:
-        step = "password"
-    # Don't let anyone skip ahead past the password on a fresh install.
-    if not auth.is_configured() and step != "password":
-        step = "password"
-    # Once a password exists, an abandoned wizard must not let a visitor set a
-    # new one: continuing needs a signed-in session, and changing the password
-    # goes through Account, which asks for the current one.
+        step = "account"
+    # Don't let anyone skip ahead past the account on a fresh install.
+    if not auth.is_configured():
+        step = "account"
+    # Once there is an account, an abandoned wizard must not let a visitor make
+    # another: continuing needs a signed-in session, and changing the password
+    # goes through Settings, which asks for the current one.
     if auth.is_configured():
         if not auth.is_authenticated():
             flash("Sign in to continue.", "info")
             return redirect(url_for("main.login"))
-        if step == "password":
+        if step == "account":
             return redirect(url_for("setup.index", step="token"))
 
     draft = _draft()
@@ -115,17 +115,18 @@ def _wizard_summary(draft: dict) -> dict:
 
 
 def _handle_setup_post(step: str, draft: dict):
-    if step == "password":
+    if step == "account":
+        username = request.form.get("username", "")
         password = request.form.get("password", "")
-        confirm = request.form.get("confirm", "")
-        if password != confirm:
+        _save_draft(username=username[:80])  # to fill it in again after an error
+        if password != request.form.get("confirm", ""):
             flash("The two passwords don't match.", "error")
-            return redirect(url_for("setup.index", step="password"))
+            return redirect(url_for("setup.index", step="account"))
         try:
-            first = auth.set_first_password(password)
+            first = auth.create_account(username, password)
         except ValueError as exc:
             flash(str(exc), "error")
-            return redirect(url_for("setup.index", step="password"))
+            return redirect(url_for("setup.index", step="account"))
         if not first:
             flash("Sign in to continue.", "info")
             return redirect(url_for("main.login"))

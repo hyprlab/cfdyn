@@ -4,13 +4,18 @@
 {% block card %}
     {% with tagline = "Keeps your hostnames pointed at this network." %}{% include "partials/brand.html" %}{% endwith %}
     {% include "partials/flashes.html" %}
+    {% if choosing %}<p class="flash flash--info" role="status">cfdyn has usernames now. Choose one to sign in with; your password hasn't changed.</p>{% endif %}
     <form method="post" class="auth-form" data-busy>
       <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
       <label class="field">
-        <span class="field-label">Console password</span>
-        <input name="password" type="password" autocomplete="current-password" autofocus required>
+        <span class="field-label">Username</span>
+        <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="80" value="{{ request.form.username }}" autofocus required>
+      </label>
+      <label class="field">
+        <span class="field-label">Password</span>
+        <input name="password" type="password" autocomplete="current-password" required>
       </label>
       {{ busy_button("Sign in", "Signing in…", "btn--primary btn--block") }}
     </form>
-    <p class="auth-alt">Forgotten it? <a href="{{ source_url }}/blob/main/docs/DOCUMENTATION.md#troubleshooting" target="_blank" rel="noopener">How to reset it</a></p>
+    <p class="auth-alt">Forgotten either? <a href="{{ source_url }}/blob/main/docs/DOCUMENTATION.md#troubleshooting" target="_blank" rel="noopener">How to reset them</a></p>
 {% endblock %}
