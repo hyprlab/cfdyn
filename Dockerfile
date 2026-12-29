@@ -17,7 +17,11 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /srv
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Nothing installs packages once the image is built, so pip goes, and with it
+# the copy ensurepip would bring it back from.
+RUN pip install --no-cache-dir -r requirements.txt \
+    && pip uninstall -y --root-user-action=ignore pip \
+    && rm -rf /usr/local/lib/python3*/ensurepip
 
 COPY app ./app
 

@@ -6,6 +6,7 @@ What changed in each cfdyn release. Versions follow
 ## Unreleased
 
 - cryptography, Flask and requests are updated to versions without known vulnerabilities. None of those reported affected how cfdyn uses them.
+- The image no longer contains pip, which cfdyn never used.
 
 ## [1.2.0] - 2026-12-28
 
