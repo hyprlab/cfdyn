@@ -1,0 +1,32 @@
+{# Fragments used in more than one place. #}
+
+{# A button that says so while its work is under way (setBusy() in api.js). #}
+{% macro busy_button(label, busy, cls="", icon_name=None, attrs={}, type="submit") -%}
+<button class="btn {{ cls }}" type="{{ type }}"{{ attrs|xmlattr }}>
+  <span class="btn-label">{% if icon_name %}{{ icon(icon_name) }}{% endif %}{{ label }}</span>
+  <span class="btn-busy" hidden>{{ busy }}</span>
+</button>
+{%- endmacro %}
+
+{# A button that tells the updater's container to do something (updater.js). #}
+{% macro updater_button(action, label, busy, cls="", icon_name=None, attrs={}) -%}
+{{ busy_button(label, busy, cls, icon_name, dict({"data-updater": action}, **attrs), type="button") }}
+{%- endmacro %}
+
+{# tone: ok, warn, bad or idle. #}
+{% macro state(label, tone) -%}
+<span class="state state--{{ tone }}">{{ label }}</span>
+{%- endmacro %}
+
+{% macro record_types(use_ip4, use_ip6) -%}
+<span class="types">{% if use_ip4 %}<span class="chip chip--muted">A</span>{% endif %}{% if use_ip6 %}<span class="chip chip--muted">AAAA</span>{% endif %}</span>
+{%- endmacro %}
+
+{# Which address families: a segmented control. #}
+{% macro families(name="families", chosen="both", match=false) -%}
+<div class="seg" role="radiogroup" aria-label="Addresses">
+  {% for value, label in ([("match", "As they are")] if match else []) + [("both", "IPv4 + IPv6"), ("ip4", "IPv4"), ("ip6", "IPv6")] %}
+  <label><input type="radio" name="{{ name }}" value="{{ value }}" {{ 'checked' if value == chosen }}><span>{{ label }}</span></label>
+  {% endfor %}
+</div>
+{%- endmacro %}

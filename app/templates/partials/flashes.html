@@ -1,0 +1,4 @@
+{# What the last posted form had to say, on the pages that work without scripts. #}
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash flash--{{ 'error' if category == 'error' else 'info' }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</div>
+    {% endfor %}

@@ -14,6 +14,7 @@ from flask import flash, redirect, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from . import store
+from .security import wants_json
 
 MIN_PASSWORD_LENGTH = 10
 MAX_ATTEMPTS = 8
@@ -99,9 +100,9 @@ def login_required(view):
     @functools.wraps(view)
     def wrapped(*args, **kwargs):
         if not is_configured():
-            return redirect(url_for("main.setup"))
+            return redirect(url_for("setup.index"))
         if not is_authenticated():
-            if request.accept_mimetypes.best == "application/json" or request.path.startswith("/api/"):
+            if wants_json():
                 return {"error": "Sign in to continue."}, 401
             flash("Sign in to continue.", "info")
             return redirect(url_for("main.login", next=request.path))

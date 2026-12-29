@@ -449,3 +449,11 @@ def config_drift() -> bool:
         if key in running and key not in desired:
             return True
     return False
+
+
+def needs_applying() -> bool:
+    """config_drift(), for a caller that has other work to finish either way."""
+    try:
+        return config_drift()
+    except DockerUnavailable:
+        return False

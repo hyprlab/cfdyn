@@ -1,0 +1,29 @@
+/* The setup wizard's own steps, over the UI kit's card pages. */
+
+.auth-body .flash { margin-bottom: 18px; }
+.wizard--wide { width: min(620px, 100%); }
+.wizard .auth-form { gap: 18px; }
+.wizard .field .hint { display: block; margin-top: 6px; }
+.wizard .field select { height: 42px; background-color: var(--surface); border-color: var(--line-strong); }
+.wizard .field textarea { min-height: 84px; background: var(--surface); border-color: var(--line-strong); }
+.wizard .wiz-nav { margin-top: 4px; }
+.wizard .wiz-nav .btn { height: 40px; margin: 0; }
+.wizard .more { margin: 16px 0 20px; }
+.wizard .more .hint { margin-top: 8px; }
+.wiz-steps { display: flex; flex-direction: column; gap: 6px; margin: 0 0 20px; padding-left: 20px; font-size: 14px; color: var(--muted); }
+.wiz-steps strong { color: var(--ink); font-weight: 620; }
+
+.pick--setup { grid-template-columns: minmax(0, 1fr) 92px 72px; cursor: default; }
+.pick--setup .check { justify-self: end; }
+.pick--setup > .hint { justify-self: end; }
+.pick-main { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 30px; cursor: pointer; }
+.wizard .code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* On a phone the record types go under the name, which needs the width. */
+@media (max-width: 560px) {
+  .pick--setup { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .pick--setup > :first-child { grid-column: 1; grid-row: 1; }
+  .pick--setup > :nth-child(2) { grid-column: 1; grid-row: 2; justify-self: start; }
+  .pick--setup > :last-child { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .pick-main + * { margin-left: 28px; }
+}

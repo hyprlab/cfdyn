@@ -182,6 +182,10 @@ class ZoneCache:
             self._fetched_at = time.time()
         return self._zones
 
+    def cached(self) -> list[dict[str, str]]:
+        """Whatever is on hand, without touching the network."""
+        return self._zones
+
     def invalidate(self) -> None:
         self._zones = []
         self._fetched_at = 0.0

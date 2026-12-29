@@ -1,0 +1,29 @@
+{#- What needs attention before the page itself: Docker out of reach, an
+    updater that isn't there or runs older settings, and errors met while
+    putting the page together. -#}
+{% from "partials/macros.html" import updater_button %}
+{% set shell = shell_state() %}
+{% macro notice(title, text, tone="", id=None, hidden=false) %}
+      <div class="notice {{ 'notice--' ~ tone if tone }}"{% if id %} id="{{ id }}"{% endif %} role="status"{{ " hidden" if hidden }}>
+        <div class="notice-text">
+          <strong>{{ title }}</strong>
+          {% if text %}<p>{{ text }}</p>{% endif %}
+        </div>
+        {{ caller() if caller else "" }}
+      </div>
+{% endmacro %}
+{% for category, message in get_flashed_messages(with_categories=true) %}
+{{ notice(message, "", "bad" if category == "error" else "") }}
+{% endfor %}
+{% if not shell.status.docker %}
+{{ notice("Docker is out of reach", shell.status.error, "bad") }}
+{% elif not shell.status.exists %}
+{% call notice("The updater isn't installed", "cfdyn pulls " ~ ddns_image ~ " and starts it with your settings.") %}
+        {{ updater_button("apply", "Install and start", "Installing…", "btn--primary", "download") }}
+{% endcall %}
+{% else %}
+{# Always here: a change saved without a reload shows it (updater.js). #}
+{% call notice("Unapplied changes", "The updater is still running the previous settings.", "warn", "drift", not shell.drift) %}
+        {{ updater_button("apply", "Apply now", "Applying…", "btn--primary") }}
+{% endcall %}
+{% endif %}

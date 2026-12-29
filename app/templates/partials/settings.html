@@ -1,0 +1,15 @@
+{% from "ui/settings.html" import settings_window with context %}
+{# The one place a section is declared: (id, label, group, icon). A section's
+   pane is partials/settings/<id>.html. The updater's option groups come from
+   schema.py. About is pinned at the rail's foot. #}
+{% set group_icons = {"detection": "locate", "records": "tag", "schedule": "clock", "notify": "bell", "waf": "shield", "logging": "log"} %}
+{% set ns = namespace(options=[]) %}
+{% for id, title, _note in option_groups %}{% set ns.options = ns.options + [(id, title, "Updater", group_icons[id])] %}{% endfor %}
+{{ settings_window([
+  ("appearance", "Appearance", "Console", "sun"),
+  ("account", "Password", "Console", "account"),
+  ("token", "API token", "Console", "key"),
+] + ns.options + [
+  ("container", "Container", "Updater", "box"),
+  ("configuration", "Configuration", "Updater", "code"),
+], "partials/settings/") }}

@@ -26,42 +26,6 @@ def _session_secret() -> str:
     return key
 
 
-def _timeago(value) -> str:
-    try:
-        seconds = float(value)
-    except (TypeError, ValueError):
-        return "never"
-    if seconds <= 0:
-        return "never"
-    delta = max(0, int(dt.datetime.now(dt.timezone.utc).timestamp() - seconds))
-    if delta < 10:
-        return "just now"
-    if delta < 60:
-        return f"{delta}s ago"
-    if delta < 3600:
-        return f"{delta // 60}m ago"
-    if delta < 86400:
-        return f"{delta // 3600}h ago"
-    return f"{delta // 86400}d ago"
-
-
-def _clock(value) -> str:
-    try:
-        seconds = float(value)
-    except (TypeError, ValueError):
-        return "—"
-    if seconds <= 0:
-        return "—"
-    return dt.datetime.fromtimestamp(seconds).strftime("%d %b %Y, %H:%M")
-
-
-def _shortid(value) -> str:
-    text = str(value or "")
-    if ":" in text:
-        text = text.split(":", 1)[1]
-    return text[:12] if text else "—"
-
-
 def create_app() -> Flask:
     store.init()
 
@@ -83,25 +47,12 @@ def create_app() -> Flask:
         TEMPLATES_AUTO_RELOAD=False,
     )
 
-    app.jinja_env.filters["timeago"] = _timeago
-    app.jinja_env.filters["clock"] = _clock
-    app.jinja_env.filters["shortid"] = _shortid
+    from . import hostnames, security, settings, setup, templating, updater, views
 
-    from .views import bp
-
-    app.register_blueprint(bp)
-
-    @app.context_processor
-    def _globals():
-        from . import auth, ddns
-
-        return {
-            "version": __version__,
-            "authenticated": auth.is_authenticated(),
-            "setup_complete": store.get_setting("setup_complete", False),
-            "upstream_url": "https://github.com/favonia/cloudflare-ddns",
-            "ddns_image": ddns.image_ref(),
-        }
+    security.init_app(app)
+    templating.init_app(app, __version__)
+    for module in (views, setup, hostnames, settings, updater):
+        app.register_blueprint(module.bp)
 
     from .monitor import monitor
 

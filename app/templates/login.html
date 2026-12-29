@@ -1,28 +1,16 @@
-{% extends "base.html" %}
-{% from "_macros.html" import logo %}
-{% block title %}Sign in · cfdyn{% endblock %}
-{% block shell %}
-<div class="centre">
-  <div class="panel">
-    <div class="mark">{{ logo(28) }}cfdyn</div>
-    <p class="tagline">Keeps your hostnames pointed at this network.</p>
-    {% include "_flashes.html" %}
-    <div class="card">
-      <div class="card-body">
-        <form method="post" autocomplete="on">
-          <div class="field">
-            <label for="password">Console password</label>
-            <input id="password" name="password" type="password" autocomplete="current-password"
-                   autofocus required>
-          </div>
-          <button class="btn primary wide" type="submit">Sign in</button>
-        </form>
-      </div>
-    </div>
-    <p class="small dim" style="text-align:center;margin-top:16px">
-      Forgot it? Delete <span class="mono">password_hash</span> from the console's database volume
-      and setup will start over.
-    </p>
-  </div>
-</div>
+{% extends "card.html" %}
+{% from "partials/macros.html" import busy_button %}
+{% block title %}Sign in · {{ app_name }}{% endblock %}
+{% block card %}
+    {% with tagline = "Keeps your hostnames pointed at this network." %}{% include "partials/brand.html" %}{% endwith %}
+    {% include "partials/flashes.html" %}
+    <form method="post" class="auth-form" data-busy>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label class="field">
+        <span class="field-label">Console password</span>
+        <input name="password" type="password" autocomplete="current-password" autofocus required>
+      </label>
+      {{ busy_button("Sign in", "Signing in…", "btn--primary btn--block") }}
+    </form>
+    <p class="auth-alt">Forgotten it? <a href="{{ source_url }}/blob/main/docs/DOCUMENTATION.md#troubleshooting" target="_blank" rel="noopener">How to reset it</a></p>
 {% endblock %}

@@ -1,0 +1,53 @@
+{#- One of the updater's option groups, drawn from schema.py. Each control
+    saves as it is changed (options.js). -#}
+{% macro control(o, value) %}
+  {% set help_id = "help-" ~ o.key if o.help else None %}
+  {% if o.type == "bool" %}
+  <div class="option">
+    <label class="switch switch--row"><span>{{ o.label }}</span><input type="checkbox" role="switch" data-option="{{ o.key }}" {{ 'checked' if value }}{% if help_id %} aria-describedby="{{ help_id }}"{% endif %}></label>
+    {% if o.help %}<p class="hint" id="{{ help_id }}">{{ o.help }}</p>{% endif %}
+  </div>
+  {% else %}
+  {% set known = o.choices | map(attribute=0) | list %}
+  {% set custom = o.type == "choice" and value not in known %}
+  <div class="field option">
+    <label class="field-label" for="opt-{{ o.key }}">{{ o.label }}</label>
+    {% if o.type == "choice" %}
+    <select id="opt-{{ o.key }}" data-option="{{ o.key }}"{% if o.allow_custom %} data-custom="custom-{{ o.key }}"{% endif %}{% if help_id %} aria-describedby="{{ help_id }}"{% endif %}>
+      {% for val, label in o.choices %}<option value="{{ val }}" {{ 'selected' if value == val }}>{{ label }}</option>{% endfor %}
+      {% if o.allow_custom %}<option value="" {{ 'selected' if custom }}>Something else…</option>{% endif %}
+    </select>
+    {% if o.allow_custom %}
+    <input id="custom-{{ o.key }}" data-option="{{ o.key }}" aria-label="{{ o.label }}, in the updater's own form" spellcheck="false" placeholder="url:https://api.ipify.org" value="{{ value if custom }}" {{ 'hidden' if not custom }}>
+    {% endif %}
+    {% elif o.type == "multiline" %}
+    <textarea id="opt-{{ o.key }}" data-option="{{ o.key }}" rows="4" spellcheck="false" placeholder="{{ o.placeholder }}"{% if help_id %} aria-describedby="{{ help_id }}"{% endif %}>{{ value }}</textarea>
+    {% else %}
+    <input id="opt-{{ o.key }}" data-option="{{ o.key }}" spellcheck="false" value="{{ value }}" placeholder="{{ o.placeholder }}"
+           {%- if o.type == "int" %} type="number" min="{{ o.minimum }}" max="{{ o.maximum }}"{% endif %}{% if help_id %} aria-describedby="{{ help_id }}"{% endif %}>
+    {% endif %}
+    {% if o.help %}<p class="hint" id="{{ help_id }}">{{ o.help }}</p>{% endif %}
+    <p class="form-error" role="alert" hidden></p>
+  </div>
+  {% endif %}
+{% endmacro %}
+
+{% macro option_group(group) %}
+{% set values = settings_values() %}
+{% set mine = values.options | selectattr("group", "equalto", group) | list %}
+{% set advanced = mine | selectattr("advanced") | list %}
+{% set plain = mine | rejectattr("advanced") | list %}
+{% for id, _title, note in option_groups if id == group and note %}<p class="hint options-note">{{ note }}</p>{% endfor %}
+<div class="options">
+  {% for o in plain or advanced %}{{ control(o, values.config[o.key]) }}{% endfor %}
+</div>
+{% if plain and advanced %}
+{# Open when one of them has been changed, or it would be hidden. #}
+{% set ns = namespace(changed=false) %}
+{% for o in advanced if values.config[o.key] != o.default %}{% set ns.changed = true %}{% endfor %}
+<details class="more"{{ ' open' if ns.changed }}>
+  <summary>{{ icon("chevron-right") }}Advanced</summary>
+  <div class="options">{% for o in advanced %}{{ control(o, values.config[o.key]) }}{% endfor %}</div>
+</details>
+{% endif %}
+{% endmacro %}

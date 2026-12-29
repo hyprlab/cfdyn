@@ -8,3 +8,9 @@ __pycache__/
 venv/
 data/
 secrets/
+# The UI kit's gallery is a page of Hyprapp's, not of this app.
+app/static/ui/css/gallery.css
+app/static/ui/js/gallery.js
+app/static/ui/js/palette.js
+app/templates/ui/gallery
+app/templates/ui/gallery.html

@@ -1,18 +1,8 @@
-{% extends "base.html" %}
-{% from "_macros.html" import logo %}
-{% block title %}{{ code }} · cfdyn{% endblock %}
-{% block shell %}
-<div class="centre">
-  <div class="panel">
-    <div class="mark">{{ logo(28) }}cfdyn</div>
-    <div class="card">
-      <div class="card-body" style="text-align:center">
-        <div class="eyebrow">Error {{ code }}</div>
-        <h1 style="margin:8px 0 10px">{{ code }}</h1>
-        <p class="lede" style="margin:0 auto 20px">{{ message }}</p>
-        <a class="btn primary" href="{{ url_for('main.dashboard') }}">Back to the overview</a>
-      </div>
-    </div>
-  </div>
-</div>
+{% extends "card.html" %}
+{% block title %}{{ code }} · {{ app_name }}{% endblock %}
+{% block card %}
+    {% include "partials/brand.html" %}
+    <p class="error-code">{{ code }}</p>
+    <p class="error-text">{{ message }}</p>
+    <a class="btn btn--primary btn--block" href="{{ url_for('main.overview') }}">Back to the overview</a>
 {% endblock %}

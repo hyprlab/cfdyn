@@ -1,0 +1,10 @@
+{# The open column the sign-in, setup and error pages share. #}
+{% extends "base.html" %}
+{% block bodyclass %}auth-body{% endblock %}
+{% block body %}
+<main class="auth-wrap">
+  <div class="{% block card_class %}auth-card{% endblock %}">
+{% block card %}{% endblock %}
+  </div>
+</main>
+{% endblock %}

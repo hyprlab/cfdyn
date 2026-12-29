@@ -1,0 +1,7 @@
+/* The updater's log. */
+
+.log { height: min(56vh, 560px); white-space: pre-wrap; overflow-wrap: anywhere; }
+.log .is-error { color: var(--danger); }
+.log .is-warn { color: var(--warn); }
+.log .is-change { color: var(--ok); }
+.log-empty { color: var(--faint); }

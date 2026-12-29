@@ -15,8 +15,8 @@ to reproduce it, and which version you ran.
 cfdyn mounts `/var/run/docker.sock` to create and manage the updater
 container. Anything that can use the socket controls the host, so this is the
 same trust you give Watchtower or Portainer. If that is not acceptable, copy
-the snippet under *Settings > Generated configuration*, run the updater
-yourself, and don't run cfdyn.
+the compose file under *Settings > Configuration*, run the updater yourself,
+and don't run cfdyn.
 
 ## The API token
 
@@ -31,6 +31,8 @@ yourself, and don't run cfdyn.
 
 - Locked by a password from the first visit, hashed with scrypt, with a
   lockout after repeated failures.
+- Every request that changes something carries a token that only the console's
+  own pages have, so another site can't act through your browser.
 - There is no TLS and there is one account. Keep the console on your LAN or a
   VPN. Behind an HTTPS reverse proxy, set `CFDYN_HTTPS=true` so the session
   cookie is marked Secure.

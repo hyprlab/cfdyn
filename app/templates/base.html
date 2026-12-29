@@ -1,50 +1,27 @@
-{% from "_macros.html" import icon, logo %}
 <!doctype html>
-<html lang="en">
+{% from "ui/head.html" import stylesheets, theme_script %}
+<html lang="en"{% if authenticated %} data-theme-pref="{{ theme }}" data-theme-save="{{ url_for('settings.save') }}"{% endif %}>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<title>{% block title %}cfdyn{% endblock %}</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
-<link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}" sizes="any">
-<link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="csrf" content="{{ csrf_token() }}">
+  <meta name="theme-color" content="#F6F6F6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#202020" media="(prefers-color-scheme: dark)">
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <link rel="icon" href="{{ static_url('favicon.ico') }}" sizes="any">
+  <link rel="apple-touch-icon" href="{{ static_url('apple-touch-icon.png') }}">
+  {{ stylesheets() }}
+  {% for sheet in ("shell", "overview", "hostnames", "updater", "settings", "setup") %}
+  <link rel="stylesheet" href="{{ static_url('css/' ~ sheet ~ '.css') }}">
+  {% endfor %}
+  {{ theme_script() }}
+  <script type="importmap">{{ js_import_map()|tojson }}</script>
+  {% for url in js_preloads() %}
+  <link rel="modulepreload" href="{{ url }}">
+  {% endfor %}
 </head>
-<body{% block bodyattrs %}{% endblock %}>
-{% block shell %}
-<div class="shell">
-  <aside class="rail">
-    <div class="brand">
-      <a class="wordmark" href="{{ url_for('main.dashboard') }}">{{ logo(24) }}cfdyn</a>
-      <div class="sub">cloudflare ddns console</div>
-    </div>
-    <nav class="nav">
-      <a href="{{ url_for('main.dashboard') }}" class="{{ 'on' if request.endpoint == 'main.dashboard' }}">{{ icon('gauge') }} Overview</a>
-      <a href="{{ url_for('main.hostnames') }}" class="{{ 'on' if request.endpoint == 'main.hostnames' }}">{{ icon('globe') }} Hostnames</a>
-      <a href="{{ url_for('main.settings') }}" class="{{ 'on' if request.endpoint == 'main.settings' }}">{{ icon('sliders') }} Settings</a>
-      <div class="group eyebrow">Updater</div>
-      <a href="{{ url_for('main.updater') }}" class="{{ 'on' if request.endpoint == 'main.updater' }}">{{ icon('box') }} Container &amp; logs</a>
-      <a href="{{ url_for('main.account') }}" class="{{ 'on' if request.endpoint == 'main.account' }}">{{ icon('key') }} Token &amp; access</a>
-    </nav>
-    <div class="rail-foot">
-      <span>Runs <a href="{{ upstream_url }}" target="_blank" rel="noreferrer noopener">favonia/cloudflare-ddns</a> unmodified.</span>
-      <span class="version"><a href="https://github.com/hyprlab/cfdyn" target="_blank"
-        rel="noreferrer noopener" title="Source code (AGPLv3)">cfdyn v{{ version }}</a> · AGPLv3</span>
-      <form method="post" action="{{ url_for('main.logout') }}">
-        <button class="btn ghost sm" type="submit">{{ icon('exit') }} Sign out</button>
-      </form>
-    </div>
-  </aside>
-
-  <main class="main">
-    <div class="wrap">
-      {% include "_flashes.html" %}
-      {% block content %}{% endblock %}
-    </div>
-  </main>
-</div>
-{% endblock %}
-<script src="{{ url_for('static', filename='app.js') }}" defer></script>
-{% block scripts %}{% endblock %}
+<body class="{% block bodyclass %}{% endblock %}">
+  {% block body %}{% endblock %}
+  <script type="module" src="{{ static_url('js/app.js') }}"></script>
 </body>
 </html>

@@ -1,0 +1,73 @@
+{#- The overview's content. Included by overview.html, and returned on its own
+    (?partial=1) so overview.js can keep the page current. -#}
+{% from "partials/macros.html" import state, record_types %}
+{% set status = shell_state().status %}
+{% set label, tone = sample_states[sample.state or "idle"] %}
+<section class="readout" aria-label="This network's address">
+  <p class="readout-status">
+    {{ state(label, tone) }}
+    <span class="readout-checked">{{ "Checked " ~ (sample.ts | timeago) if sample.ts else "Not checked yet" }}</span>
+  </p>
+  <p class="readout-ip4 {{ 'is-none' if not sample.ip4 }}">{{ sample.ip4 or "No IPv4 address" }}</p>
+  <p class="readout-ip6 {{ 'is-none' if not sample.ip6 }}">{{ sample.ip6 or "No IPv6 address" }}</p>
+</section>
+
+<section class="panel" aria-label="Sync history">
+  <div class="panel-head">
+    <h2 class="setting-label">Sync history</h2>
+    <span class="hint">One bar a minute</span>
+  </div>
+  <div class="pulse" role="img" aria-label="{{ samples | selectattr('state', 'equalto', 'synced') | list | length }} of the last {{ samples|length }} checks were in sync.">
+    {# A new console has a short history: it fills from the right. #}
+    {% for _ in range(samples|length, samples_shown) %}<span class="tick tick--idle"></span>{% endfor %}
+    {% for s in samples %}
+    <span class="tick tick--{{ s.state }}" title="{{ s.ts | clock }}: {{ sample_states[s.state][0] | lower }}{{ ', ' ~ s.ip4 if s.ip4 }}"></span>
+    {% endfor %}
+  </div>
+  <ul class="legend">
+    <li><span class="tick--synced"></span>In sync</li>
+    <li><span class="tick--drift"></span>Records behind</li>
+    <li><span class="tick--error"></span>Not working</li>
+    <li><span class="tick--stopped"></span>Stopped</li>
+  </ul>
+</section>
+
+<dl class="facts">
+  <div><dt>Updater</dt><dd>{{ status.state | capitalize if status.exists else "Not installed" }}</dd></div>
+  <div><dt>Hostnames kept updated</dt><dd>{{ domains | selectattr("enabled") | list | length }} of {{ domains|length }}</dd></div>
+  <div><dt>Settings applied</dt><dd>{{ last_applied | timeago | capitalize }}</dd></div>
+  <div><dt>Image</dt><dd title="{{ status.digest }}">{{ status.digest | shortid if status.digest else status.image }}</dd></div>
+</dl>
+
+<div class="columns">
+  <section>
+    <div class="section-head">
+      <h2>Hostnames</h2>
+      <a class="link" href="{{ url_for('hostnames.index') }}">All hostnames</a>
+    </div>
+    {% if domains %}
+    <ul class="brief">
+      {% for d in domains[:8] %}
+      <li>
+        <a class="brief-row" href="{{ url_for('hostnames.index', edit=d.id) }}">
+          <span class="brief-name">{{ d.name }}</span>
+          {% if not d.enabled %}<span class="hint">Paused</span>{% elif d.proxied %}<span class="hint">Proxied</span>{% endif %}
+          {{ record_types(d.use_ip4, d.use_ip6) }}
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="hint">No hostnames yet. Add the ones that should follow this network's address.</p>
+    <button class="btn" type="button" data-open="host-modal">{{ icon("plus") }}New hostname</button>
+    {% endif %}
+  </section>
+
+  <section>
+    <div class="section-head">
+      <h2>Recent activity</h2>
+      <a class="link" href="{{ url_for('updater.index') }}">Updater log</a>
+    </div>
+    {% include "partials/events.html" %}
+  </section>
+</div>

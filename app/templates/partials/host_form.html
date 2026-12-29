@@ -1,0 +1,32 @@
+{#- The one form for a new hostname and a change to one (host-form.js). -#}
+{% from "ui/buttons.html" import close_button %}
+{% from "partials/macros.html" import busy_button, families %}
+<dialog class="slideout" id="host-modal" data-exit aria-labelledby="host-heading">
+  <div class="modal-head">
+    <h3 id="host-heading">New hostname</h3>
+    {{ close_button() }}
+  </div>
+  <form id="host-form" class="modal-body host-form">
+    <input type="hidden" name="id">
+    <label class="field" data-new-only>
+      <span class="field-label">Hostname</span>
+      <input name="name" list="zone-names" autocomplete="off" autocapitalize="none" spellcheck="false"
+             placeholder="home.example.com" required autofocus>
+      <span class="hint">The updater creates the record if there is none.</span>
+    </label>
+    <datalist id="zone-names">
+      {% for name in shell_state().zone_names %}<option value="{{ name }}"></option>{% endfor %}
+    </datalist>
+    <div>
+      <span class="field-label">Addresses</span>
+      {{ families() }}
+    </div>
+    <div>
+      <label class="switch switch--row"><span>Proxy through Cloudflare</span><input type="checkbox" name="proxied" role="switch"></label>
+      <p class="hint">A record that already exists keeps its own setting.</p>
+    </div>
+    <label class="switch switch--row" data-edit-only hidden><span>Keep this hostname updated</span><input type="checkbox" name="enabled" role="switch" checked></label>
+    <p class="form-error" id="host-error" role="alert" hidden></p>
+    {{ busy_button("Save", "Saving…", "btn--primary btn--block") }}
+  </form>
+</dialog>

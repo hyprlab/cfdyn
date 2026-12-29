@@ -17,6 +17,10 @@ jobs:
           python-version: "3.12"
       - name: Python compiles
         run: python -m compileall -q app
+      - name: Tests
+        run: |
+          pip install -q -r requirements-dev.txt
+          python -m pytest -q
       - name: Documentation
         run: python tools/check-docs.py
       - name: Commit messages

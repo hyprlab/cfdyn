@@ -1,0 +1,26 @@
+{# Every signed-in page: the sidebar, the topbar, the content pane, and the
+   two things that open over it, the hostname form and the settings window. #}
+{% extends "base.html" %}
+{% block body %}
+{% from "ui/sidebar.html" import menu_button with context %}
+<div class="shell">
+{% include "partials/sidebar.html" %}
+  <div class="scrim" data-close-sidebar hidden></div>
+
+  <main class="content">
+    <header class="topbar">
+{{ menu_button() }}
+      <h1 class="context-title">{% block heading %}{% endblock %}</h1>
+      <div class="topbar-actions">{% block actions %}{% endblock %}</div>
+    </header>
+    <div class="pane">
+{% include "partials/notices.html" %}
+{% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+
+{% include "partials/host_form.html" %}
+{% include "partials/settings.html" %}
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+{% endblock %}

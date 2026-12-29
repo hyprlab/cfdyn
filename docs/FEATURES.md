@@ -18,22 +18,30 @@ Everything cfdyn does. The [README](../README.md) has the short version, and
 ## Hostnames
 
 - Per-hostname IPv4 and IPv6 and proxy settings.
-- The live value of each record.
-- Records in your zones that cfdyn does not manage yet.
+- The live value of each record, and whether it is this network's address.
+- Pause a hostname, or stop managing it, with an undo.
+- Filter by zone.
+- Records in your zones that cfdyn does not manage yet, on a page of their
+  own.
 
 ## Settings
 
+- One window over any page; each option saves as it is changed.
 - Every option the updater supports, with defaults left out of the generated
   configuration.
-
-## Container and logs
-
-- Start, stop, restart or recreate the updater, and follow its log.
-
-## Token and access
+- The generated configuration as a compose file, to read or copy.
 
 - Replace the Cloudflare token, change the console password and switch the
   updater between host and bridge networking.
+
+## Updater
+
+- Start, stop, restart or recreate the updater, and follow its log.
+
+## Interface
+
+- A light and a dark theme, following the system or chosen.
+- Works on a phone.
 
 ## Upstream updates
 

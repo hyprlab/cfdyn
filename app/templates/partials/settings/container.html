@@ -1,0 +1,20 @@
+{% set values = settings_values() %}
+<div class="options">
+  <div class="option">
+    <label class="switch switch--row"><span>Check for a new image daily</span><input type="checkbox" role="switch" data-option="auto_update_check" {{ 'checked' if values.auto_update_check }}></label>
+    <p class="hint">The running container is left alone.</p>
+  </div>
+  <div class="option">
+    <label class="switch switch--row"><span>Install new images automatically</span><input type="checkbox" role="switch" data-option="auto_update_apply" {{ 'checked' if values.auto_update_apply }}></label>
+    <p class="hint">Needs the daily check.</p>
+  </div>
+  <div class="field option">
+    <label class="field-label" for="opt-network">Network mode</label>
+    <select id="opt-network" data-option="ddns_network_mode">
+      <option value="host" {{ 'selected' if values.network_mode == "host" }}>Host (recommended)</option>
+      <option value="bridge" {{ 'selected' if values.network_mode == "bridge" }}>Bridge</option>
+    </select>
+    <p class="hint">Host is required to read the address from an interface.</p>
+    <p class="form-error" role="alert" hidden></p>
+  </div>
+</div>

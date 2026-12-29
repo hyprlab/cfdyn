@@ -117,8 +117,8 @@ clear bug report is often as useful as a patch.
 ## License
 
 cfdyn is free software, licensed under the
-[GNU Affero General Public License v3.0](LICENSE); the sidebar footer links to
-the source of the running version, as the AGPL asks of a network service. The
+[GNU Affero General Public License v3.0](LICENSE); Settings > About links
+to the source, as the AGPL asks of a network service. The
 upstream updater is a separate work under the Apache License 2.0, run as
 published and not linked or modified, so this license does not cover it; it
 and the other third-party work are listed in

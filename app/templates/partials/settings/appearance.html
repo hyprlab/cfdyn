@@ -1,0 +1,9 @@
+      <p class="setting-label">Theme</p>
+      <div class="theme-picker">
+        {% for t in themes %}
+        <label class="theme-opt">
+          <input type="radio" name="theme" value="{{ t }}" {{ 'checked' if theme == t }}>
+          <span class="theme-chip theme-chip--{{ t }}"><span class="theme-chip-dot"></span>{{ t|capitalize }}</span>
+        </label>
+        {% endfor %}
+      </div>

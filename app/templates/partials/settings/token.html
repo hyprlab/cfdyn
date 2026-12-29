@@ -1,0 +1,20 @@
+{% from "partials/macros.html" import busy_button %}
+{% set values = settings_values() %}
+      <p class="setting-label">In use</p>
+      <p class="token-now"><span id="token-hint">{{ values.token_hint or "None" }}</span>{% if values.token_set_at %}<span class="hint" id="token-since">since {{ values.token_set_at | clock }}</span>{% endif %}</p>
+
+      <p class="setting-label setting-label--spaced">Replace it</p>
+      <form id="token-form" class="stack">
+        <label class="field"><span class="field-label">New API token</span>
+          <input type="password" name="token" autocomplete="off" spellcheck="false" required>
+          <span class="hint">Checked with Cloudflare before it replaces the current one.</span></label>
+        <p class="form-error" role="alert" hidden></p>
+        {{ busy_button("Replace token", "Checking…", "btn--primary") }}
+      </form>
+
+      <p class="setting-label setting-label--spaced">Permissions it needs</p>
+      <ul class="needs">
+        <li><strong>Zone, DNS, Edit</strong><span class="hint">On every zone you manage</span></li>
+        <li><strong>Account, Account Filter Lists, Edit</strong><span class="hint">Only for WAF lists</span></li>
+      </ul>
+      <p class="needs-link"><a class="link" href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">API tokens in Cloudflare</a></p>

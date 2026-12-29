@@ -35,8 +35,8 @@ last one.
 5. Only if you maintain WAF lists: add **Account > Account Filter Lists > Edit**.
 6. Create the token and paste it into the wizard. cfdyn stores it encrypted.
 
-The token can be replaced at any time under **Token & access**; the new one is
-checked before it takes effect.
+The token can be replaced at any time under Settings > **API token**; the new
+one is checked before it takes effect.
 
 ## Using the console
 
@@ -44,30 +44,56 @@ checked before it takes effect.
 and the sync history: one bar per minute, green when your records match the
 detected address, amber when a record is behind, red when something is wrong.
 cfdyn measures this itself against the Cloudflare API; it does not read the
-updater's log.
+updater's log. *Check the address now* takes a reading at once.
 
-**Hostnames.** The managed hostnames, each with its live DNS record beside the
-detected address. *In Cloudflare, not managed here* lists A and AAAA records in
-your zones that cfdyn is not updating; select them to manage them, and each
-keeps the record types it already has. *Check for new records* re-reads every
+**Hostnames.** The managed hostnames, each with the live value of its records:
+green when it is this network's address, amber when it is not. Open one to
+change its addresses or proxy setting, or pause it with its switch. *Stop
+managing* takes it off the list, leaves its DNS record alone, and can be
+undone from the message that follows. With hostnames in more than one zone,
+the sidebar lists the zones to filter by. *New hostname* is on every page, and
+so is its key, N.
+
+**Not managed.** The A and AAAA records in your zones that cfdyn is not
+updating. Select them to manage them; each keeps its proxy setting, and its
+record types unless you choose others. *Read Cloudflare again* re-reads every
 zone the token can edit, bypassing the caches.
 
-**Settings.** Every option the updater supports, grouped and explained, with
-rarely needed ones behind *Show advanced options*. Options left at their
-default are left out of the container, so *Generated configuration* shows only
-what you changed. It also works as a standalone `docker-compose.yml` for the
-updater if you ever want to run it without cfdyn.
+**Updater.** Start, stop or restart the updater and follow its log. The
+*Container* menu checks for a new upstream image, recreates the container, or
+removes it.
 
-**Container & logs.** Start, stop, restart or recreate the updater, check for
-and install new upstream images, and follow its log.
+**Settings.** The gear at the foot of the sidebar opens it over any page. Each
+option saves as you change it.
 
-**Token & access.** Replace the Cloudflare token, change the console password,
-set automatic update checks, and switch the updater between host and bridge
-networking.
+- *Appearance*, *Password* and *API token* belong to the console.
+- *Address detection* to *Logging* hold every option the updater supports,
+  with rarely needed ones behind *Advanced*.
+- *Container* has the daily update check, automatic installs, and the choice
+  between host and bridge networking.
+- *Configuration* is the compose file the updater is created from. Options
+  left at their default are left out, so it shows only what you changed. It
+  also works as a standalone `docker-compose.yml` for the updater if you ever
+  want to run it without cfdyn.
 
-**Saving and applying.** Saving stores a change; **Apply** recreates the
-updater container with it. When the running container differs from the saved
-configuration, an *Unapplied changes* banner says so.
+**Saving and applying.** A saved change is stored; applying it recreates the
+updater container with it. While the running container differs from the saved
+configuration, an *Unapplied changes* notice with an *Apply now* button is
+shown on every page.
+
+### Address detection methods
+
+IPv4 and IPv6 detection offer the usual methods. *Something else…* takes any
+other in the updater's own form:
+
+| Value | Where the address comes from |
+| --- | --- |
+| `local.iface:eth0` | One network interface of the host; needs host networking |
+| `url:https://api.ipify.org` | A web page that answers with the address |
+| `url.via4:https://…`, `url.via6:https://…` | The same, connecting over IPv4 or IPv6 only |
+| `static:203.0.113.5` | Always this address |
+| `static.empty` | Always no address |
+| `file:/path` | A file the updater's container can read |
 
 ## Configuration
 
@@ -111,10 +137,10 @@ cfdyn and the updater update separately.
 **The updater.** cfdyn does not fork, vendor, patch or rebuild it. It pulls
 `favonia/cloudflare-ddns:1` and runs it as a sibling container with the
 hardening upstream recommends (`read_only`, `cap_drop: all`,
-`no-new-privileges`, non-root). *Check for updates* pulls the tag and leaves
-the running container alone; *Install update* recreates it on the new image.
-Under **Token & access** you can turn on a daily check, and optionally
-automatic installs.
+`no-new-privileges`, non-root). *Check for updates*, in the *Container* menu
+of the Updater page, pulls the tag and leaves the running container alone;
+*Install update* recreates it on the new image. Under Settings > **Container**
+you can turn on a daily check, and optionally automatic installs.
 
 **cfdyn.** `docker compose pull && docker compose up -d`. Settings, the token
 and hostnames live in the `cfdyn-data` volume and survive updates. Updating
@@ -129,18 +155,19 @@ encryption key. Back up that volume and you have backed up cfdyn.
 
 ## Troubleshooting
 
-**"Docker is out of reach" on the overview.** The socket isn't mounted or
+**"Docker is out of reach".** The socket isn't mounted or
 isn't readable. Check that the compose file mounts
 `/var/run/docker.sock:/var/run/docker.sock` and that the Docker daemon is
 running.
 
-**A record added in Cloudflare doesn't show up.** Use *Check for new records*
-on the Hostnames page. Zone listings are cached for five minutes, so it also
-appears by itself shortly. New records are listed under *In Cloudflare, not
-managed here* until you manage them.
+**A record added in Cloudflare doesn't show up.** Use *Read Cloudflare again*
+in the sidebar. Zone listings are cached for five minutes, so it also appears
+by itself shortly. New records are listed under *Not managed* until you manage
+them.
 
 **The updater logs IPv6 failures on every run.** Your network has no working
-IPv6. Set Settings > *IPv6 detection* to **Off**, then Apply.
+IPv6. Set Settings > Address detection > *IPv6 detection* to **Off**, then
+apply it.
 
 **Another machine on the LAN can't reach the console.** Check the host
 firewall (`sudo ufw status`). Ports published by Docker usually bypass ufw,

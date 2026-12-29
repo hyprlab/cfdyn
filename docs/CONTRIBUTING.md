@@ -14,7 +14,7 @@ git config core.hooksPath tools/git-hooks     # once per clone or worktree
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 
 # or directly
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 CFDYN_DATA_DIR=./data CFDYN_SECRETS_DIR=./secrets .venv/bin/python -m app.wsgi
 ```
 
@@ -33,9 +33,31 @@ the local container, to try a change the way it runs in production.
 | `app/cloudflare.py` | Read-only Cloudflare client and address detection |
 | `app/store.py` | SQLite persistence and token encryption |
 | `app/monitor.py` | Background sampler for the sync history |
-| `app/views.py` | Routes |
+| `app/views.py` | Signing in, the overview and the error pages |
+| `app/setup.py`, `app/hostnames.py`, `app/updater.py`, `app/settings.py` | The routes of the wizard, of each page and of the settings window |
+| `app/security.py` | The CSRF token and the response headers |
+| `app/templating.py`, `app/icons.py` | What every template can use |
 | `app/__init__.py` | App factory, and `__version__`, the only place the version is written |
-| `app/static/app.css` | All styles; no CDN, no build step |
+| `app/templates/partials/` | The parts of pages; a settings section is `partials/settings/<id>.html` |
+| `app/static/css/`, `app/static/js/` | A stylesheet and a module for each part; no CDN, no build step |
+| `app/static/ui/`, `app/templates/ui/`, `tests/test_ui_kit.py` | The UI kit, copied from Hyprapp and never edited here |
+| `tests/` | The test suite; it reaches neither Docker nor Cloudflare |
+
+## The UI kit
+
+The shell, windows, controls and colors come from Hyprapp, the template that
+Hyprlab's apps share, copied into the three places named above. The template
+isn't public: the maintainer makes a change to the kit there and copies it
+here again, so open an issue for one. `tests/test_ui_kit.py` fails when a
+copied file was edited.
+
+- Use the kit's classes and variables before writing a style. `app/static/css/`
+  holds only what the kit has nothing for, and never sets a color of the kit.
+- Content belongs in the page. A form opens in a panel at the side, and
+  Settings is the only window.
+- An action that can be undone is done at once and offers Undo. Only one that
+  can't be is asked about first.
+- A setting is a title and at most one short sentence, 60 characters each.
 
 ## Commits
 
@@ -122,7 +144,8 @@ Every release, patches included, gets a section.
 - Anything the user typed is rendered with Jinja's escaping or `textContent`,
   never `|safe` or `innerHTML`.
 - User-facing failures say what happened and what to do, in a sentence.
-- Rebuild and run the app (`tools/redeploy.sh`) before saying something works.
+- Run the tests (`.venv/bin/python -m pytest`), then rebuild and run the app
+  (`tools/redeploy.sh`), before saying something works.
 
 ## Credit
 

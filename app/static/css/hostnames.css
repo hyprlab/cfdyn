@@ -1,0 +1,68 @@
+/* The hostnames list, its form, and the records not managed yet. */
+
+.hosts, .picks { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+
+/* A grid, so a row without a chip or a value keeps its columns. */
+.host {
+  display: grid; align-items: center; gap: 6px 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) 72px max-content 34px;
+  padding: 10px 6px; border-bottom: 1px solid var(--line); transition: background .12s;
+}
+@media (hover: hover) { .host:hover { background: var(--surface); } }
+.host-name { display: flex; flex-direction: column; min-width: 0; padding: 2px 0; text-align: left; line-height: 1.35; }
+.host-title { font-size: 14.5px; font-weight: 640; letter-spacing: -0.011em; overflow-wrap: anywhere; }
+@media (hover: hover) { .host-name:hover .host-title { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 3px; } }
+.host-zone { font-size: 12.5px; color: var(--faint); }
+.host-live { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.live { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: baseline; gap: 6px; }
+.live-type { font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--faint); }
+.live-value { overflow-wrap: anywhere; }
+.live.is-current .live-value { color: var(--ok); }
+.live.is-behind .live-value { color: var(--warn); font-weight: 600; }
+.live.is-missing .live-value { color: var(--faint); }
+.host.is-paused :is(.host-title, .live .live-value) { color: var(--faint); font-weight: 500; }
+.hosts-foot { margin-top: -14px; }
+
+.host-form { gap: 20px; }
+.host-form .hint { display: block; margin-top: 6px; }
+
+/* ---- Not managed ---- */
+#import-form { display: flex; flex-direction: column; gap: 28px; }
+.pick {
+  display: grid; align-items: center; gap: 4px 12px; cursor: pointer;
+  grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1fr) 56px 92px;
+  min-height: 44px; padding: 7px 6px; border-bottom: 1px solid var(--line); transition: background .12s;
+}
+@media (hover: hover) { .pick:hover { background: var(--surface); } }
+.pick input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.pick-name { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.pick-value { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.pick .types { justify-self: end; }
+
+/* Comes up from the foot of the window once something is chosen. */
+.selectbar {
+  position: sticky; bottom: 14px; z-index: 20;
+  display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap;
+  padding: 10px 10px 10px 16px; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow-2);
+  animation: selectbar-in .2s var(--ease-out) backwards;
+}
+@keyframes selectbar-in { from { transform: translateY(10px); opacity: 0; } }
+.selectbar-label { font-size: 13px; font-weight: 600; }
+.selectbar .spacer { flex: 1; }
+
+@media (max-width: 760px) {
+  .host { grid-template-columns: minmax(0, 1fr) max-content 34px; }
+  .host-live { grid-column: 1 / -1; grid-row: 2; }
+  .host-proxy { display: none; }
+  .pick { grid-template-columns: 16px minmax(0, 1fr) max-content; }
+  .pick .pick-value { grid-column: 2 / -1; grid-row: 2; }
+  .pick .pick-proxy { display: none; }
+  .selectbar-label { display: none; }
+  .selectbar .seg { width: 100%; }
+  .selectbar .seg label { text-align: center; }
+  .selectbar .seg label { flex: 1 1 auto; }
+  .selectbar .seg span { padding-inline: 6px; font-size: 12.5px; white-space: nowrap; }
+  .selectbar .btn { flex: 1; }
+  .selectbar .spacer { display: none; }
+}

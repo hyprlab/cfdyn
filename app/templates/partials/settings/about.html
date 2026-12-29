@@ -1,0 +1,14 @@
+      <div class="about">
+        {% with extra = "mark--xl" %}{% include "partials/mark.html" %}{% endwith %}
+        <p class="about-name">{{ app_name }}</p>
+        <p class="hint">Version {{ app_version }}</p>
+        <p class="hint">Free software under the
+          <a class="link" href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU AGPL-3.0</a>.
+          Built by <a class="link" href="https://hyprlab.co" target="_blank" rel="noopener">Hyprlab</a>.</p>
+        <p class="hint">Runs <a class="link" href="{{ upstream_url }}" target="_blank" rel="noopener">favonia/cloudflare-ddns</a> as published.</p>
+        <div class="about-row about-links">
+          <a class="btn" href="{{ source_url }}/releases" target="_blank" rel="noopener">What's new in {{ app_version }}</a>
+          <a class="btn" href="{{ source_url }}" target="_blank" rel="noopener">Source code</a>
+          <a class="btn" href="{{ source_url }}/issues" target="_blank" rel="noopener">Report an issue</a>
+        </div>
+      </div>

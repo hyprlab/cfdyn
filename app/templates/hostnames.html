@@ -1,236 +1,52 @@
-{% extends "base.html" %}
-{% from "_macros.html" import icon, families_control %}
-{% block title %}Hostnames · cfdyn{% endblock %}
-
-{% block content %}
-<div class="page-head">
-  <h1>Hostnames</h1>
-  <p class="lede">Each hostname here has its DNS record rewritten whenever this network's address
-    changes. Removing one from the list leaves its record exactly as it is.</p>
-</div>
-
-{% if drift %}
-<div class="banner warn">
-  <div class="body">
-    <strong>Unapplied changes</strong>
-    <p>The updater is still running the previous list.</p>
-  </div>
-  <form method="post" action="{{ url_for('main.updater_action', action='apply') }}">
-    <button class="btn primary sm" type="submit">{{ icon('check') }} Apply now</button>
-  </form>
-</div>
-{% endif %}
-
-<div class="syncbar">
-  <div>
-    <span class="eyebrow">Cloudflare</span>
-    <p class="small dim">
-      {% if last_sync %}Last read {{ last_sync | timeago }}.{% else %}Reading zones as needed.{% endif %}
-      Added a record in the Cloudflare dashboard? Read it again to pick it up.
-    </p>
-  </div>
-  <form method="post" action="{{ url_for('main.hostnames_refresh') }}">
-    <button class="btn sm" type="submit">{{ icon('refresh') }} Check for new records</button>
-  </form>
-</div>
-
-{% if skipped_zones %}
-<div class="banner info">
-  <div class="body">
-    <strong>{{ skipped_zones|length }} zone{{ 's' if skipped_zones|length != 1 }} not read automatically</strong>
-    <p>{{ skipped_zones | join(', ') }}. Use <em>Check for new records</em> to include {{ 'them' if skipped_zones|length != 1 else 'it' }}.</p>
-  </div>
-</div>
-{% endif %}
-
-<div class="card">
-  <div class="card-head">
-    <h2>Add a hostname</h2>
-    <span class="hint">Matched against the {{ zones|length }} zone{{ 's' if zones|length != 1 }} your token can edit</span>
-  </div>
-  <div class="card-body">
-    <form method="post" action="{{ url_for('main.hostnames_add') }}">
-      <div class="grid-2">
-        <div class="field">
-          <label for="name">Hostname</label>
-          <div class="help">It doesn't need to exist yet; the updater creates the record.</div>
-          <input id="name" name="name" type="text" list="zone-list" spellcheck="false"
-                 placeholder="home.example.com" required>
-          <datalist id="zone-list">
-            {% for z in zones %}<option value="{{ z.name }}"></option>{% endfor %}
-          </datalist>
-        </div>
-        <div class="field">
-          <span class="field-label">Which addresses</span>
-          <div class="help">IPv4 writes an A record, IPv6 writes AAAA.</div>
-          {{ families_control('families', true, true) }}
-        </div>
-      </div>
-      <div class="field inline">
-        <input type="checkbox" id="proxied" name="proxied" value="1">
-        <div>
-          <span class="field-label">Send traffic through Cloudflare</span>
-          <div class="help">Hides your address behind Cloudflare's. Only affects records the updater
-            creates; it never changes the proxy setting on a record that already exists.</div>
-        </div>
-      </div>
-      <button class="btn primary" type="submit">{{ icon('plus') }} Add hostname</button>
-    </form>
-  </div>
-</div>
-
-{% if available %}
-<div class="card">
-  <div class="card-head">
-    <h2>In Cloudflare, not managed here</h2>
-    <span class="hint">{{ available_count }} hostname{{ 's' if available_count != 1 }} found</span>
-  </div>
-  <div class="card-body">
-    <p class="lede">These A and AAAA records already exist in your zones. Take one on and cfdyn will
-      keep it pointed at this network.</p>
-
-    <form method="post" action="{{ url_for('main.hostnames_import') }}" style="margin-top:20px">
-      {% for group in available %}
-      <div class="zone-block">
-        <header>
-          <span class="name">{{ group.zone.name }}</span>
-          <span class="eyebrow">{{ group.records|length }} hostname{{ 's' if group.records|length != 1 }}</span>
-        </header>
-        {% for r in group.records %}
-        {% set rid = 'imp-' ~ group.zone.id ~ '-' ~ loop.index %}
-        <div class="pick">
-          <input type="checkbox" id="{{ rid }}" name="hostname" value="{{ r.name }}">
-          <label class="name" for="{{ rid }}">
-            {{ r.name }}
-            <span class="dim small" style="font-family:var(--sans)">
-              {% for t in r.types %}{{ r.content[t] }}{{ ' · ' if not loop.last }}{% endfor %}
-            </span>
-          </label>
-          <span class="types">
-            {% for t in r.types %}
-              <span class="type-tag {{ 'aaaa' if t == 'AAAA' }}">{{ t }}</span>
-              <input type="hidden" name="types__{{ r.name }}" value="{{ t }}">
-            {% endfor %}
+{% extends "shell.html" %}
+{% from "partials/macros.html" import state %}
+{% block title %}{{ zone or "Hostnames" }} · {{ app_name }}{% endblock %}
+{% block heading %}Hostnames{% if zone %}<span class="title-chip">{{ zone }}</span>{% endif %}{% endblock %}
+{% block actions %}
+        <button class="iconbtn" type="button" data-reread aria-label="Read Cloudflare again" title="Read Cloudflare again">{{ icon("cloud-sync") }}</button>
+        <button class="iconbtn" type="button" data-open="host-modal" aria-label="New hostname" title="New hostname (n)">{{ icon("plus") }}</button>
+{% endblock %}
+{% macro live_value(type, value) %}
+          {% set now = detected[type] %}
+          <span class="live {{ 'is-missing' if not value else 'is-behind' if now and value != now else 'is-current' if now }}">
+            <span class="live-type">{{ type }}</span>
+            <span class="live-value">{{ value or "Not created yet" }}</span>
+            {% if value and now and value != now %}<span class="visually-hidden">, not this network's address</span>{% endif %}
           </span>
-          <label class="small dim" style="display:flex;gap:6px;align-items:center;cursor:pointer">
-            <input type="checkbox" name="proxied" value="{{ r.name }}" {{ 'checked' if r.proxied }}> Proxy
-          </label>
-        </div>
-        {% endfor %}
-      </div>
-      {% endfor %}
-
-      <div class="field" style="margin-top:20px">
-        <span class="field-label">Which addresses to manage</span>
-        <div class="help">Matching keeps each hostname to the record types it already has.</div>
-        <div class="segmented" role="group" aria-label="Address families">
-          <label><input type="radio" name="families" value="match" checked><span>Match what exists</span></label>
-          <label><input type="radio" name="families" value="both"><span>IPv4 + IPv6</span></label>
-          <label><input type="radio" name="families" value="ip4"><span>IPv4</span></label>
-          <label><input type="radio" name="families" value="ip6"><span>IPv6</span></label>
-        </div>
-      </div>
-
-      <button class="btn primary" type="submit">{{ icon('plus') }} Manage selected</button>
-    </form>
-  </div>
-</div>
-{% endif %}
-
-<div class="card">
-  <div class="card-head">
-    <h2>Managed hostnames</h2>
-    {% if detected_ip4 or detected_ip6 %}
-    <span class="hint mono">This network: {{ detected_ip4 or '—' }}{% if detected_ip6 %} · {{ detected_ip6 }}{% endif %}</span>
-    {% endif %}
-  </div>
-
-  {% if domains %}
-  {# A <form> can't live inside a <tr>, so each row's form sits here and its controls
-     point back at it with the form attribute. These must come BEFORE the table: a
-     radio resolves its form owner at parse time, and radios that can't find their
-     form fall into one shared group where the last checked one wins. #}
-  {% for d in domains %}
-  <form id="row-{{ d.id }}" method="post"
-        action="{{ url_for('main.hostnames_update', domain_id=d.id) }}"></form>
-  {% endfor %}
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Hostname</th>
-          <th>Live record</th>
-          <th>Addresses</th>
-          <th>Proxy</th>
-          <th class="right">&nbsp;</th>
-        </tr>
-      </thead>
-      <tbody>
+{% endmacro %}
+{% block content %}
+{% if domains %}
+      <ul class="hosts">
         {% for d in domains %}
         {% set rec = live.get(d.name, {}) %}
-        {% set fid = 'row-' ~ d.id %}
-        <tr>
-          <td class="host">
-            {{ d.name }}
-            <span class="zone">{{ d.zone_name or 'zone unknown' }}</span>
-          </td>
-          <td>
-            <div class="record-cmp">
-              {% if d.use_ip4 %}
-                <span>
-                  <span class="k">A</span>
-                  {% if not rec.get('A') %}<span class="absent">not created yet</span>
-                  {% elif not detected_ip4 %}<span>{{ rec['A'] }}</span>
-                  {% elif rec['A'] == detected_ip4 %}<span class="match">{{ rec['A'] }}</span>
-                  {% else %}<span class="miss">{{ rec['A'] }}</span>{% endif %}
-                </span>
-              {% endif %}
-              {% if d.use_ip6 %}
-                <span>
-                  <span class="k">AAAA</span>
-                  {% if not rec.get('AAAA') %}<span class="absent">not created yet</span>
-                  {% elif not detected_ip6 %}<span>{{ rec['AAAA'] }}</span>
-                  {% elif rec['AAAA'] == detected_ip6 %}<span class="match">{{ rec['AAAA'] }}</span>
-                  {% else %}<span class="miss">{{ rec['AAAA'] }}</span>{% endif %}
-                </span>
-              {% endif %}
-            </div>
-          </td>
-          <td>{{ families_control('families', d.use_ip4, d.use_ip6, form=fid) }}</td>
-          <td>
-            <label class="small" style="display:flex;gap:7px;align-items:center;cursor:pointer">
-              <input type="checkbox" name="proxied" value="1" form="{{ fid }}" {{ 'checked' if d.proxied }}> On
-            </label>
-          </td>
-          <td class="right">
-            <div class="actions" style="justify-content:flex-end;flex-wrap:nowrap">
-              <label class="small dim" style="display:flex;gap:6px;align-items:center;cursor:pointer" title="Stop updating this hostname without removing it">
-                <input type="checkbox" name="enabled" value="1" form="{{ fid }}" {{ 'checked' if d.enabled }}> Active
-              </label>
-              <button class="btn sm" type="submit" name="action" value="save" form="{{ fid }}">Save</button>
-              <button class="btn sm danger" type="submit" name="action" value="delete" form="{{ fid }}"
-                      data-confirm="Stop managing {{ d.name }}? Its DNS record is left as it is.">
-                {{ icon('trash') }}
-              </button>
-            </div>
-          </td>
-        </tr>
+        <li class="host {{ 'is-paused' if not d.enabled }}" data-host="{{ d.id }}" data-name="{{ d.name }}"
+            data-families="{{ 'both' if d.use_ip4 and d.use_ip6 else 'ip4' if d.use_ip4 else 'ip6' }}"
+            data-proxied="{{ '1' if d.proxied }}" data-enabled="{{ '1' if d.enabled }}">
+          <button class="host-name" type="button" data-edit title="Edit {{ d.name }}">
+            <span class="host-title">{{ d.name }}</span>
+            <span class="host-zone">{{ d.zone_name or "Zone unknown" }}</span>
+          </button>
+          <span class="host-live">
+            {% if d.use_ip4 %}{{ live_value("A", rec.get("A")) }}{% endif %}
+            {% if d.use_ip6 %}{{ live_value("AAAA", rec.get("AAAA")) }}{% endif %}
+          </span>
+          <span class="host-proxy">{% if d.proxied %}<span class="chip chip--muted">Proxied</span>{% endif %}</span>
+          <label class="switch" title="Keep this hostname updated">
+            <input type="checkbox" role="switch" data-enable aria-label="Keep {{ d.name }} updated" {{ 'checked' if d.enabled }}>
+          </label>
+          <button class="iconbtn iconbtn--danger" type="button" data-remove aria-label="Stop managing {{ d.name }}" title="Stop managing; its DNS record stays">{{ icon("delete") }}</button>
+        </li>
         {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  <div class="card-foot">
-    <span class="small dim">Changes take effect once you apply them to the updater.</span>
-    <span class="spacer"></span>
-    <form method="post" action="{{ url_for('main.updater_action', action='apply') }}">
-      <button class="btn primary sm" type="submit">{{ icon('check') }} Apply to updater</button>
-    </form>
-  </div>
-  {% else %}
-  <div class="empty-state">
-    <h3>Nothing managed yet</h3>
-    <p>Add a hostname above and cfdyn will keep its record pointed here.</p>
-  </div>
-  {% endif %}
-</div>
+      </ul>
+      {% if detected.A or detected.AAAA %}
+      <p class="hint hosts-foot">This network: {{ [detected.A, detected.AAAA] | select | join(" and ") }}</p>
+      {% endif %}
+{% else %}
+      <div class="empty">
+        {% with extra = "mark--xl" %}{% include "partials/mark.html" %}{% endwith %}
+        <h2 class="empty-title">No hostnames{{ " in " ~ zone if zone }}</h2>
+        <p class="empty-text">Add the hostnames that should follow this network's address.</p>
+        <button class="btn btn--primary" type="button" data-open="host-modal">New hostname</button>
+      </div>
+{% endif %}
 {% endblock %}

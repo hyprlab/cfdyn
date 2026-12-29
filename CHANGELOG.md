@@ -5,6 +5,17 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+- The console has a new interface, shared with Hyprlab's other apps, with a light and a dark theme. It follows the system unless you choose one under Settings > Appearance.
+- Settings is a window that opens over any page and saves each option as you change it. The password, the API token, the container options and the generated configuration are sections of it.
+- A saved change says that the updater isn't running with it yet and offers to apply it.
+- Records that cfdyn doesn't manage have a page of their own, *Not managed*. The hostnames can be filtered by zone from the sidebar.
+- Records taken on from Cloudflare keep the proxy setting they have there.
+- Removing a hostname takes effect at once and can be undone, instead of asking first.
+- A hostname is added and edited in a panel beside the list. Press N to add one from any page.
+- Stopping the updater asks first when *Delete records on stop* is on, because the hostnames stop resolving.
+- Every request that changes something now needs a token that only the console's own pages have, on top of the sign-in cookie.
+- The console needs JavaScript once you are signed in. Signing in and setup work without it.
+
 ## [1.1.3] - 2026-12-23
 
 - cfdyn and another app at the same address on a different port no longer sign each other out. You sign in once more after this update.

@@ -103,7 +103,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="IP4_PROVIDER",
         label="IPv4 detection",
-        help="How your public IPv4 address is discovered. " + PROVIDER_HELP,
+        help="How your public IPv4 address is found.",
         type="choice",
         default="cloudflare.trace",
         group="detection",
@@ -114,8 +114,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="IP6_PROVIDER",
         label="IPv6 detection",
-        help="How your public IPv6 address is discovered. Set to Off if your network has no IPv6. "
-        + PROVIDER_HELP,
+        help="Choose Off if your network has no IPv6.",
         type="choice",
         default="cloudflare.trace",
         group="detection",
@@ -126,7 +125,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="DETECTION_TIMEOUT",
         label="Detection timeout",
-        help="How long to wait for an address lookup before giving up on that attempt.",
+        help="How long one lookup may take, such as 5s.",
         type="duration",
         default="5s",
         group="detection",
@@ -137,7 +136,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="IP4_DEFAULT_PREFIX_LEN",
         label="IPv4 prefix length",
-        help="CIDR prefix applied to a bare IPv4 address when adding it to a WAF list.",
+        help="CIDR prefix for addresses added to a WAF list.",
         type="int",
         default=32,
         group="detection",
@@ -148,7 +147,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="IP6_DEFAULT_PREFIX_LEN",
         label="IPv6 prefix length",
-        help="CIDR prefix applied to a bare IPv6 address when adding it to a WAF list.",
+        help="CIDR prefix for addresses added to a WAF list.",
         type="int",
         default=64,
         group="detection",
@@ -160,8 +159,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="TTL",
         label="Record TTL",
-        help="Time-to-live for records this tool creates, in seconds. 1 means automatic. "
-        "Ignored for proxied records, which Cloudflare always sets to automatic.",
+        help="In seconds; 1 is automatic, as it always is when proxied.",
         type="int",
         default=1,
         group="records",
@@ -171,8 +169,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="RECORD_COMMENT",
         label="Record comment",
-        help="Comment attached to records this tool creates, so you can spot them in the "
-        "Cloudflare dashboard.",
+        help="Added to the records the updater creates.",
         type="text",
         default="",
         group="records",
@@ -181,8 +178,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="MANAGED_RECORDS_COMMENT_REGEX",
         label="Only manage records matching",
-        help="RE2 regular expression matched against a record's comment. Leave empty to manage "
-        "every matching record, which is what most setups want.",
+        help="A regular expression for comments; empty means every record.",
         type="text",
         default="",
         group="records",
@@ -193,8 +189,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="UPDATE_CRON",
         label="Check schedule",
-        help="How often to look for an address change. Accepts cron syntax or a shorthand "
-        "like @every 5m. Use @once to check a single time and exit.",
+        help="@every 5m, a cron expression, or @once to check and exit.",
         type="cron",
         default="@every 5m",
         group="schedule",
@@ -204,8 +199,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="UPDATE_ON_START",
         label="Check immediately on start",
-        help="Run a check as soon as the updater starts instead of waiting for the first "
-        "scheduled tick.",
+        help="",
         type="bool",
         default=True,
         group="schedule",
@@ -213,8 +207,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="DELETE_ON_STOP",
         label="Delete records on stop",
-        help="Remove the managed records when the updater shuts down. Off unless you want the "
-        "hostnames to disappear while this machine is offline.",
+        help="The hostnames stop resolving while the updater is down.",
         type="bool",
         default=False,
         group="schedule",
@@ -222,7 +215,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="UPDATE_TIMEOUT",
         label="Update timeout",
-        help="How long a single record update may take before it's abandoned.",
+        help="How long updating one record may take, such as 30s.",
         type="duration",
         default="30s",
         group="schedule",
@@ -233,7 +226,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="CACHE_EXPIRATION",
         label="Cloudflare cache lifetime",
-        help="How long zone and record lookups are reused before being fetched again.",
+        help="How long zone and record lookups are reused.",
         type="duration",
         default="6h0m0s",
         group="schedule",
@@ -244,7 +237,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="TZ",
         label="Timezone",
-        help="IANA timezone used for log timestamps and for interpreting the schedule.",
+        help="An IANA name, for the schedule and the log's times.",
         type="text",
         default="UTC",
         group="schedule",
@@ -254,8 +247,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="WAF_LISTS",
         label="WAF lists",
-        help="Cloudflare WAF lists to keep pointed at your address, as account-id/list-name. "
-        "Separate several with commas. Needs the Account Filter Lists permission on the token.",
+        help="As account-id/list-name, separated by commas.",
         type="text",
         default="",
         group="waf",
@@ -265,7 +257,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="WAF_LIST_DESCRIPTION",
         label="WAF list description",
-        help="Description given to lists this tool creates.",
+        help="Given to the lists the updater creates.",
         type="text",
         default="",
         group="waf",
@@ -274,7 +266,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="WAF_LIST_ITEM_COMMENT",
         label="WAF item comment",
-        help="Comment attached to list items this tool creates.",
+        help="Added to the list items the updater creates.",
         type="text",
         default="",
         group="waf",
@@ -283,7 +275,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="MANAGED_WAF_LIST_ITEMS_COMMENT_REGEX",
         label="Only manage WAF items matching",
-        help="RE2 regular expression matched against a list item's comment.",
+        help="A regular expression for comments; empty means every item.",
         type="text",
         default="",
         group="waf",
@@ -293,7 +285,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="HEALTHCHECKS",
         label="Healthchecks.io ping URL",
-        help="Pinged after every successful check so an outage shows up in Healthchecks.io.",
+        help="Pinged after every successful check.",
         type="text",
         default="",
         group="notify",
@@ -302,7 +294,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="UPTIMEKUMA",
         label="Uptime Kuma push URL",
-        help="Pinged after every successful check so an outage shows up in Uptime Kuma.",
+        help="Pinged after every successful check.",
         type="text",
         default="",
         group="notify",
@@ -311,7 +303,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="SHOUTRRR",
         label="Shoutrrr notification URLs",
-        help="One service URL per line. Shoutrrr covers Discord, Telegram, Slack, email and more.",
+        help="One per line, for Discord, Telegram, Slack, email and more.",
         type="multiline",
         default="",
         group="notify",
@@ -321,7 +313,7 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="EMOJI",
         label="Emoji in logs",
-        help="Upstream prefixes log lines with emoji. Turn off for plain text.",
+        help="",
         type="bool",
         default=True,
         group="logging",
@@ -329,20 +321,22 @@ OPTIONS: tuple[Option, ...] = (
     Option(
         key="QUIET",
         label="Quiet logging",
-        help="Log only warnings and errors instead of every check.",
+        help="Log only warnings and errors.",
         type="bool",
         default=False,
         group="logging",
     ),
 )
 
+# (id, title, note). Each is a section of the settings window; the note is
+# only for what no single option can say.
 GROUPS: tuple[tuple[str, str, str], ...] = (
-    ("detection", "Address detection", "Where your current public address comes from."),
-    ("records", "DNS records", "What the records this tool writes should look like."),
-    ("schedule", "Schedule", "How often to check, and what happens on start and stop."),
-    ("notify", "Notifications", "Tell something else when a check succeeds."),
-    ("waf", "WAF lists", "Keep a Cloudflare firewall list pointed at your address."),
-    ("logging", "Logging", "How much the updater says, and how it says it."),
+    ("detection", "Address detection", ""),
+    ("records", "DNS records", ""),
+    ("schedule", "Schedule", ""),
+    ("notify", "Notifications", ""),
+    ("waf", "WAF lists", "The token also needs the Account Filter Lists permission."),
+    ("logging", "Logging", ""),
 )
 
 BY_KEY: dict[str, Option] = {o.key: o for o in OPTIONS}

@@ -1,0 +1,53 @@
+{% from "ui/sidebar.html" import sidebar_head, sidebar_foot, fold_sections with context %}
+{% from "ui/dock.html" import dock_button %}
+{% macro navitem(label, icon_name, href, active, count=None) %}
+        <a class="navitem {{ 'is-active' if active }}" href="{{ href }}"{% if active %} aria-current="page"{% endif %}>
+          {{ icon(icon_name) }}
+          <span>{{ label }}</span>
+          {{- caller() if caller else "" }}
+          {%- if count %}<span class="count">{{ count if count < 1000 else '999+' }}</span>{% endif %}
+        </a>
+{% endmacro %}
+{% set here = request.endpoint %}
+{% set in_zone = request.args.get("zone", "") if here == "hostnames.index" else "" %}
+{% set shell = shell_state() %}
+  <aside class="sidebar" id="sidebar">
+    {{ sidebar_head(url_for("main.overview")) }}
+
+    <div class="dock" role="toolbar" aria-label="Tools">
+      {{ dock_button("New hostname", "plus", attrs={"data-open": "host-modal"}, kbd="N") }}
+      {{ dock_button("Check the address now", "refresh", attrs={"data-check": ""}) }}
+      {{ dock_button("Read Cloudflare again", "cloud-sync", attrs={"data-reread": ""}) }}
+    </div>
+
+    <div class="sidebar-scroll">
+      <nav class="nav-primary" aria-label="Pages">
+        {{ navitem("Overview", "gauge", url_for("main.overview"), here == "main.overview") }}
+        {{ navitem("Hostnames", "globe", url_for("hostnames.index"), here == "hostnames.index" and not in_zone, shell.domain_count) }}
+        {{ navitem("Not managed", "cloud", url_for("hostnames.unmanaged"), here == "hostnames.unmanaged", shell.unmanaged) }}
+        {% call navitem("Updater", "box", url_for("updater.index"), here == "updater.index") -%}
+          {% if shell.update_available %}<span class="count count--accent" title="A newer image is available">1</span>{% endif %}
+        {%- endcall %}
+      </nav>
+
+      {% if shell.zones|length > 1 or in_zone %}
+      <div class="sidebar-label">
+        <button type="button" class="sidebar-section-toggle" data-sidebar-section="zones"
+                aria-expanded="true" aria-controls="sidebar-section-zones">
+          <span>Zones</span>
+          {{ icon("chevron-down", "sidebar-section-chev") }}
+        </button>
+      </div>
+      <ul class="sidelist" id="sidebar-section-zones">
+        {% for zone, count in shell.zones %}
+        <li><a class="sideitem {{ 'is-active' if zone == in_zone }}" href="{{ url_for('hostnames.index', zone=zone) }}"{% if zone == in_zone %} aria-current="page"{% endif %}>
+          <span class="sideitem-title">{{ zone }}</span><span class="count">{{ count }}</span>
+        </a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    {{ fold_sections() }}
+
+    {{ sidebar_foot(url_for("main.logout")) }}
+  </aside>

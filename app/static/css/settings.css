@@ -1,0 +1,20 @@
+/* cfdyn's own settings sections. The window itself is the UI kit's. */
+
+.options { display: flex; flex-direction: column; gap: 20px; }
+.options + .more { margin-top: 24px; }
+.options-note { margin-bottom: 18px; }
+.option .hint { margin-top: 6px; }
+.option .switch--row + .hint { margin-top: 2px; padding-right: 60px; }
+.option select + input { margin-top: 8px; }
+.option .form-error { margin-top: 6px; }
+.option input[type="number"] { max-width: 180px; }
+.stack .hint { display: block; margin-top: 6px; }
+
+.token-now { display: flex; align-items: baseline; gap: 10px; }
+#token-hint { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.needs { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.needs li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.needs strong { font-weight: 620; }
+.needs-link { margin-top: 12px; font-size: 13.5px; }
+
+#configuration { margin-bottom: 12px; min-height: 120px; }
