@@ -2,10 +2,7 @@
 {% from "partials/macros.html" import busy_button, families, record_types %}
 {% block title %}Not managed · {{ app_name }}{% endblock %}
 {% block heading %}Not managed{% endblock %}
-{% block actions %}
-        {% if last_sync %}<span class="hint topbar-note">Read {{ last_sync | timeago }}</span>{% endif %}
-        <button class="iconbtn" type="button" data-reread aria-label="Read Cloudflare again" title="Read Cloudflare again">{{ icon("cloud-sync") }}</button>
-{% endblock %}
+{% block note %}{% if last_sync %}<span class="hint topbar-note">Read {{ last_sync | timeago }}</span>{% endif %}{% endblock %}
 {% block content %}
 {% if skipped_zones %}
       <div class="notice" role="status">

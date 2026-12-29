@@ -110,8 +110,7 @@ def overview():
 @bp.post("/api/sample")
 @auth.login_required
 def api_sample():
-    sample = monitor.sample()
-    return jsonify(**sample, label=STATES[sample["state"]][0])
+    return jsonify(monitor.sample())
 
 
 # --------------------------------------------------------------------------

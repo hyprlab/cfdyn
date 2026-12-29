@@ -1,5 +1,4 @@
 {% from "ui/sidebar.html" import sidebar_head, sidebar_foot, fold_sections with context %}
-{% from "ui/dock.html" import dock_button %}
 {% macro navitem(label, icon_name, href, active, count=None) %}
         <a class="navitem {{ 'is-active' if active }}" href="{{ href }}"{% if active %} aria-current="page"{% endif %}>
           {{ icon(icon_name) }}
@@ -13,12 +12,6 @@
 {% set shell = shell_state() %}
   <aside class="sidebar" id="sidebar">
     {{ sidebar_head(url_for("main.overview")) }}
-
-    <div class="dock" role="toolbar" aria-label="Tools">
-      {{ dock_button("New hostname", "plus", attrs={"data-open": "host-modal"}, kbd="N") }}
-      {{ dock_button("Check the address now", "refresh", attrs={"data-check": ""}) }}
-      {{ dock_button("Read Cloudflare again", "cloud-sync", attrs={"data-reread": ""}) }}
-    </div>
 
     <div class="sidebar-scroll">
       <nav class="nav-primary" aria-label="Pages">

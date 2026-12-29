@@ -51,13 +51,13 @@ green when it is this network's address, amber when it is not. Open one to
 change its addresses or proxy setting, or pause it with its switch. *Stop
 managing* takes it off the list, leaves its DNS record alone, and can be
 undone from the message that follows. With hostnames in more than one zone,
-the sidebar lists the zones to filter by. *New hostname* is on every page, and
-so is its key, N.
+the sidebar lists the zones to filter by. N opens a new hostname from any page.
 
 **Not managed.** The A and AAAA records in your zones that cfdyn is not
 updating. Select them to manage them; each keeps its proxy setting, and its
-record types unless you choose others. *Read Cloudflare again* re-reads every
-zone the token can edit, bypassing the caches.
+record types unless you choose others. *Read Cloudflare again*, the cloud at
+the top of every page, re-reads every zone the token can edit, bypassing the
+caches.
 
 **Updater.** Start, stop or restart the updater and follow its log. The
 *Container* menu checks for a new upstream image, recreates the container, or
@@ -161,7 +161,7 @@ isn't readable. Check that the compose file mounts
 running.
 
 **A record added in Cloudflare doesn't show up.** Use *Read Cloudflare again*
-in the sidebar. Zone listings are cached for five minutes, so it also appears
+at the top of the page. Zone listings are cached for five minutes, so it also appears
 by itself shortly. New records are listed under *Not managed* until you manage
 them.
 

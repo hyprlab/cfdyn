@@ -11,7 +11,11 @@
     <header class="topbar">
 {{ menu_button() }}
       <h1 class="context-title">{% block heading %}{% endblock %}</h1>
-      <div class="topbar-actions">{% block actions %}{% endblock %}</div>
+      <div class="topbar-actions">
+        {% block note %}{% endblock %}
+        <button class="iconbtn" type="button" data-reread aria-label="Read Cloudflare again" title="Read Cloudflare again">{{ icon("cloud-sync") }}</button>
+{% block actions %}{% endblock %}
+      </div>
     </header>
     <div class="pane">
 {% include "partials/notices.html" %}

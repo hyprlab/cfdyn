@@ -171,3 +171,7 @@ def test_an_updater_failure_is_told(owner):
 
 def test_the_log(running, owner):
     assert running.get("/api/logs").get_json() == {"logs": "Checking the IP addresses\n"}
+
+
+def test_checking_the_address_now(running):
+    assert running.post("/api/sample").get_json()["ip4"] == "203.0.113.7"

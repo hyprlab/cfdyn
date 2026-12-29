@@ -3,7 +3,6 @@
 {% block title %}{{ zone or "Hostnames" }} · {{ app_name }}{% endblock %}
 {% block heading %}Hostnames{% if zone %}<span class="title-chip">{{ zone }}</span>{% endif %}{% endblock %}
 {% block actions %}
-        <button class="iconbtn" type="button" data-reread aria-label="Read Cloudflare again" title="Read Cloudflare again">{{ icon("cloud-sync") }}</button>
         <button class="iconbtn" type="button" data-open="host-modal" aria-label="New hostname" title="New hostname (n)">{{ icon("plus") }}</button>
 {% endblock %}
 {% macro live_value(type, value) %}

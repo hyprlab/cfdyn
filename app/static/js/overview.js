@@ -1,7 +1,7 @@
-/* The overview keeps itself current, and "Check the address now" on any page
- * takes a reading at once instead of at the next minute. */
+/* The overview keeps itself current, and "Check the address now" takes a
+ * reading at once instead of at the next minute. */
 import { api, get } from "../ui/js/api.js";
-import { toast, toastError } from "../ui/js/toast.js";
+import { toastError } from "../ui/js/toast.js";
 
 var EVERY = 30000;
 var pane = document.getElementById("overview");
@@ -26,10 +26,7 @@ document.querySelectorAll("[data-check]").forEach(function (button) {
   button.addEventListener("click", function () {
     button.classList.add("is-busy");
     button.disabled = true;
-    api("/api/sample").then(function (sample) {
-      if (pane) return refresh();
-      toast((sample.ip4 || sample.ip6 || "No address") + ": " + sample.label.toLowerCase());
-    }).catch(toastError).finally(function () {
+    api("/api/sample").then(refresh).catch(toastError).finally(function () {
       button.classList.remove("is-busy");
       button.disabled = false;
     });
