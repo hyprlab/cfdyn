@@ -5,6 +5,8 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+## [1.2.0] - 2026-12-28
+
 - The console has an account with a username and a password, instead of a password alone. After this update, sign in once more: choose a username and enter the password you already have.
 - Settings > Account has your name, picture, username and password. The name and picture are shown in the sidebar.
 - Changing the password signs out every other browser.
