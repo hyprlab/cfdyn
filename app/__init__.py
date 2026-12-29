@@ -11,7 +11,7 @@ from flask import Flask
 
 from . import store
 
-__version__ = "1.2.2"
+__version__ = "1.3.0"
 
 
 def _session_secret() -> str:

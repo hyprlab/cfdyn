@@ -5,6 +5,8 @@ What changed in each cfdyn release. Versions follow
 
 ## Unreleased
 
+## [1.3.0] - 2026-12-29
+
 - *Sync now* is at the top of every page and syncs every hostname at once. It replaces *Check the address now* on the overview.
 - Each hostname has a sync button that syncs it alone and shows the result in its row.
 - Click anywhere in a hostname's row to edit it, not only its name.
